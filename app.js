@@ -348,3 +348,26 @@ document.addEventListener('DOMContentLoaded', () => {
         dateEl.min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
     }
 });
+/* ---------- СКИДКИ ---------- */
+function extractPriceNum(s) {
+    return parseInt(String(s || '').replace(/\D/g, ''), 10) || 0;
+}
+function renderDiscountPrice(price, oldPrice) {
+    const currentHTML = '<span class="price__current">' + esc(price || 'по запросу') + '</span>';
+    if (!oldPrice) {
+        return '<div class="price">' + currentHTML + '</div>';
+    }
+    const newNum = extractPriceNum(price);
+    const oldNum = extractPriceNum(oldPrice);
+    if (!newNum || !oldNum || newNum >= oldNum) {
+        return '<div class="price">' + currentHTML + '</div>';
+    }
+    const percent = Math.round((1 - newNum / oldNum) * 100);
+    return '<div class="price price--discount">' +
+        '<span class="price__old">' + esc(oldPrice) + '</span>' +
+        currentHTML +
+        '<span class="price__badge">−' + percent + '%</span>' +
+    '</div>';
+}
+window.renderDiscountPrice = renderDiscountPrice;
+window.extractPriceNum = extractPriceNum;
