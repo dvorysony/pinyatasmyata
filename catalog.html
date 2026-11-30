@@ -8,9 +8,9 @@
 <meta name="keywords" content="пиньята красноярск, пиньята на заказ, пиньята шар, пиньята шайба, пиньята цифра, пиньята торт, пиньята 3d">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/logo.png">
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile-app.css">
 
@@ -127,8 +127,8 @@
             <p>Расскажите идею — придумаем дизайн, согласуем сроки и сделаем пиньяту специально для вашего праздника.</p>
             <div class="row">
                 <button class="btn btn-primary" type="button" onclick="openOrder()">Оставить заявку</button>
-                <a class="btn btn-soft" href="https://wa.me" target="_blank" rel="noopener">💬 WhatsApp</a>
-                <a class="btn btn-outline" href="https://vk.ru" target="_blank" rel="noopener">👥 ВКонтакте</a>
+                <a class="btn btn-soft" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬 WhatsApp</a>
+                <a class="btn btn-outline" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">👥 ВКонтакте</a>
             </div>
         </div>
 
@@ -136,6 +136,7 @@
 </section>
 
 </main>
+
 <footer>
     <div class="container footer-top">
         <div class="footer-col footer-col-brand">
@@ -143,9 +144,9 @@
             <p class="footer-about">Авторские изделия ручной работы. Для самых важных праздников в Красноярске.</p>
             <div class="footer-tagline">🎉 Пусть ура кричат ребята!</div>
             <div class="footer-socials">
-                <a class="soc vk" href="https://vk.ru" target="_blank" rel="noopener">VK</a>
-                <a class="soc wa" href="https://wa.me" target="_blank" rel="noopener">💬</a>
-                <a class="soc ig" href="https://instagram.com" target="_blank" rel="noopener">📷</a>
+                <a class="soc vk" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">VK</a>
+                <a class="soc wa" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬</a>
+                <a class="soc ig" href="https://www.instagram.com/pinyatasmyata" target="_blank" rel="noopener">📷</a>
             </div>
         </div>
         <div class="footer-col">
@@ -161,9 +162,9 @@
             <h4>Контакты</h4>
             <ul class="footer-contacts">
                 <li><a href="tel:+79095415959"><span class="ic">📱</span> +7 909 541-59-59</a></li>
-                <li><a href="https://wa.me" target="_blank" rel="noopener"><span class="ic">💬</span> WhatsApp</a></li>
-                <li><a href="https://vk.ru" target="_blank" rel="noopener"><span class="ic">👥</span> ВКонтакте</a></li>
-                <li><a href="https://instagram.com" target="_blank" rel="noopener"><span class="ic">📷</span> Instagram</a></li>
+                <li><a href="https://wa.me/79095415959" target="_blank" rel="noopener"><span class="ic">💬</span> WhatsApp</a></li>
+                <li><a href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener"><span class="ic">👥</span> ВКонтакте</a></li>
+                <li><a href="https://www.instagram.com/pinyatasmyata" target="_blank" rel="noopener"><span class="ic">📷</span> Instagram</a></li>
             </ul>
         </div>
     </div>
@@ -187,8 +188,8 @@
         <div class="form-status" id="orderStatus"></div>
         <div class="modal-divider">или напишите нам</div>
         <div class="modal-alt">
-            <a class="wa" href="https://wa.me" target="_blank" rel="noopener">💬 WhatsApp</a>
-            <a class="vk" href="https://vk.ru" target="_blank" rel="noopener">👥 ВКонтакте</a>
+            <a class="wa" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a class="vk" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">👥 ВКонтакте</a>
         </div>
     </div>
 </div>
@@ -354,64 +355,79 @@ function renderSubCats() {
     const subs = SUB_CATEGORIES[currentMain] || [];
     if (!subs.length) { box.innerHTML = ''; return; }
     box.innerHTML = subs.map(s =>
-'<button class="cat-btn cat-btn-sub' + (s.key === currentSub ? ' active' : '') + '" ' +
-'type="button" onclick="setSubCategory('' + s.key + '')">' +
-s.label +
-''
-).join('');
+        '<button class="cat-btn cat-btn-sub' + (s.key === currentSub ? ' active' : '') + '" ' +
+            'type="button" onclick="setSubCategory(\'' + s.key + '\')">' +
+            s.label +
+        '</button>'
+    ).join('');
 }
+
 function setMainCategory(key) {
-currentMain = key;
-currentSub = 'all';
-renderMainCats();
-renderSubCats();
-renderGrid();
+    currentMain = key;
+    currentSub = 'all';
+    renderMainCats();
+    renderSubCats();
+    renderGrid();
 }
+
 function setSubCategory(key) {
-currentSub = key;
-renderSubCats();
-renderGrid();
+    currentSub = key;
+    renderSubCats();
+    renderGrid();
 }
+
 function setCatalogStockFilter(filter, btn) {
-currentStock = filter;
-document.querySelectorAll('#stockFilter button').forEach(b => b.classList.remove('active'));
-if (btn) btn.classList.add('active');
-renderGrid();
+    currentStock = filter;
+    document.querySelectorAll('#stockFilter button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderGrid();
 }
+
 function renderGrid() {
-const box = document.getElementById('productList');
-if (!box) return;
-let items = allProducts.filter(p => p.category_main === currentMain);
-if (currentMain === 'pinyaty' && currentSub && currentSub !== 'all') {
-items = items.filter(p => (p.category_sub || 'other') === currentSub);
+    const box = document.getElementById('productList');
+    if (!box) return;
+
+    let items = allProducts.filter(p => p.category_main === currentMain);
+
+    if (currentMain === 'pinyaty' && currentSub && currentSub !== 'all') {
+        items = items.filter(p => (p.category_sub || 'other') === currentSub);
+    }
+    if (currentStock === 'instock') {
+        items = items.filter(p => p.inStock);
+    }
+
+    window._currentRenderedItems = items;
+
+    if (!items.length) {
+        if (currentMain === 'balls') {
+            box.innerHTML = '<div class="catalog-empty" style="grid-column:1/-1;text-align:center;padding:64px 24px;"><div style="font-size:64px;margin-bottom:20px;">🚧</div><h3 style="font-size:24px;font-weight:800;">Шары скоро появятся</h3><p>Загляните в раздел пиньят.</p></div>';
+        } else {
+            box.innerHTML = '<p class="catalog-empty" style="grid-column:1/-1">Здесь пока нет товаров. Заходите позже — мы готовим новые работы.</p>';
+        }
+        return;
+    }
+
+    box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
+    observeReveals();
 }
-if (currentStock === 'instock') {
-items = items.filter(p => p.inStock);
-}
-window._currentRenderedItems = items;
-if (!items.length) {
-if (currentMain === 'balls') {
-box.innerHTML = '🚧Шары скоро появятсяЗагляните в раздел пиньят.';
-} else {
-box.innerHTML = 'Здесь пока нет товаров. Заходите позже — мы готовим новые работы.';
-}
-return;
-}
-box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
-observeReveals();
-}
+
 function applyUrlParams() {
-const params = new URLSearchParams(window.location.search);
-const cat = params.get('cat');
-if (cat && MAIN_CATEGORIES.some(c => c.key === cat)) {
-currentMain = cat;
-currentSub = 'all';
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('cat');
+    if (cat && MAIN_CATEGORIES.some(c => c.key === cat)) {
+        currentMain = cat;
+        currentSub = 'all';
+    }
 }
-}
+
 (async function initCatalog() {
-applyUrlParams();
-renderMainCats();
-renderSubCats();
-await Promise.all([ loadPromoBanner(), loadProducts() ]);
-renderGrid();
+    applyUrlParams();
+    renderMainCats();
+    renderSubCats();
+    await Promise.all([ loadPromoBanner(), loadProducts() ]);
+    renderGrid();
 })();
+</script>
+<script src="mobile-app.js" defer></script>
+</body>
+</html>
