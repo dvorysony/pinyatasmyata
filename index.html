@@ -65,10 +65,6 @@
 @media (max-width:900px){
   .hero-section{padding:20px 0 20px !important}
   .hero-section .container{gap:15px !important;display:flex !important;flex-direction:column !important}
-  .hero-card-block{max-width:280px !important;margin:0 auto 10px auto !important;padding:8px !important;transform:none !important;border-radius:20px !important}
-  .hero-new-img{max-height:160px !important;border-radius:14px !important}
-  .hero-new-btn{padding:12px 10px !important;font-size:12px !important;border-radius:10px !important}
-  .hero-text-block .btn{padding:12px 20px !important;font-size:12px !important;border-radius:10px !important}
   .welcome-section{padding:40px 0 60px;margin-top:0;border-radius:30px 30px 0 0}
   .welcome-section::before{top:15px}
   .welcome-topline{top:10px}
@@ -148,11 +144,13 @@
                 <a class="btn btn-primary" href="catalog.html">Смотреть каталог</a>
             </div>
         </div>
-        <div class="hero-card-block" style="position:relative;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,248,244,.72));border:1px solid rgba(166,141,130,.22);border-radius:34px;box-shadow:0 28px 70px rgba(54,28,31,.12);transform:rotate(2deg)">
+        <div class="hero-card-block" style="position:relative;padding:12px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,248,244,.72));border:1px solid rgba(166,141,130,.22);border-radius:30px;box-shadow:0 28px 70px rgba(54,28,31,.12);transform:rotate(2deg)">
             <a href="catalog.html" class="hero-new-link">
                 <img src="images/3d.jpg" alt="Пиньяты 3D ручной работы" class="hero-new-img">
-                <div class="hero-new-btn"><span>Заказать свою пиньяту</span></div>
             </a>
+            <button class="hero-new-btn" type="button" onclick="openOrderFor('Пиньята ручной работы')">
+                <span>Заказать свою пиньяту</span>
+            </button>
         </div>
     </div>
 </section>
@@ -165,9 +163,9 @@
                 <div class="ny-text">
                     <h2 class="ny-title">🎄 Новогодние новинки</h2>
                     <p class="ny-desc">Украшайте дом этим волшебным декором, а затем разбивайте его на счастье! Наша фишка: спрячем внутрь милую игрушку ручной работы, которая останется после праздника.</p>
-                    <a href="catalog.html" class="btn btn-primary">Смотреть новинки</a>
+                    <a href="catalog.html?cat=pinyaty&sub=newyear" class="btn btn-primary">Смотреть новинки</a>
                 </div>
-                <a href="catalog.html" class="ny-image-wrap">
+                <a href="catalog.html?cat=pinyaty&sub=newyear" class="ny-image-wrap">
                     <img src="images/печенька.jpg" alt="Пиньята новогодняя печенька" onerror="this.src='images/logo.png'">
                 </a>
             </div>
@@ -347,7 +345,6 @@
                 <div id="adminReviewsList" class="admin-list"></div>
             </div>
 
-            <!-- НОВАЯ КРАСИВАЯ ВКЛАДКА «АКЦИЯ» -->
             <div class="admin-panel-view" data-view="promo">
                 <div class="promo-admin">
                     <div class="promo-admin__header">
@@ -357,16 +354,13 @@
                             <p class="promo-admin__subtitle">Показывается всем посетителям перед каталогом. Можно добавить картинку, текст и цену.</p>
                         </div>
                     </div>
-
                     <div id="promoEmpty" class="promo-admin__empty" style="display:none">
                         <div class="promo-admin__empty-icon">📢</div>
                         <h4>Акция пока не создана</h4>
                         <p>Сделайте красивый баннер — он появится над каталогом и привлечёт внимание покупателей.</p>
                         <button class="btn btn-primary btn-small" type="button" onclick="openPromoEditor()">Создать акцию</button>
                     </div>
-
                     <div id="promoPreviewCard" style="display:none"></div>
-
                     <div class="promo-admin__actions" id="promoActions" style="display:none">
                         <button class="btn btn-primary btn-small" type="button" onclick="openPromoEditor()">✏️ Редактировать</button>
                         <a class="btn btn-outline btn-small" href="catalog.html" target="_blank" rel="noopener">👁 Посмотреть в каталоге</a>
@@ -390,7 +384,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 
-<!-- НОВЫЙ ТОВАР -->
 <div class="modal-bg" id="addProductModal">
     <div class="modal" role="dialog">
         <button class="modal-close" type="button" onclick="closeAddProduct()">×</button>
@@ -437,7 +430,6 @@
     </div>
 </div>
 
-<!-- ПРОМО -->
 <div class="modal-bg" id="promoModal">
     <div class="modal" role="dialog">
         <button class="modal-close" type="button" onclick="closePromoEditor()">×</button>
@@ -503,7 +495,6 @@
     </div>
 </footer>
 
-<!-- ЗАЯВКА -->
 <div class="modal-bg" id="orderModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeOrder()" aria-label="Закрыть">×</button>
@@ -524,7 +515,6 @@
     </div>
 </div>
 
-<!-- ОТЗЫВ -->
 <div class="modal-bg" id="reviewModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeReview()" aria-label="Закрыть">×</button>
@@ -557,7 +547,6 @@
     </div>
 </div>
 
-<!-- РУЧНОЙ ОТЗЫВ -->
 <div class="modal-bg" id="manualReviewModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeManualReview()" aria-label="Закрыть">×</button>
@@ -621,7 +610,7 @@ const SUB_CATEGORIES = {
         { key: 'newyear', label: '🎄 Новогодняя коллекция' },
         { key: 'all',     label: 'Все пиньяты' },
         { key: 'shar',    label: 'Пиньята-шар' },
-        { key: 'shayby',  label: 'Пиньяты-шайбы' },
+        { key: 'shayby',  label: 'Пиньята-шайба' },
         { key: '3d',      label: '3D-фигуры' },
         { key: 'cifry',   label: 'Цифры' },
         { key: 'torti',   label: 'Торты' },
@@ -792,16 +781,11 @@ function onMainCategoryChange() {
     else label.textContent = 'Подкатегория';
 }
 
-/* =========================================================
-   РЕНДЕР СПИСКА ТОВАРОВ
-   ========================================================= */
 function renderPreview() {
     const preview = document.getElementById('preview');
     if (!preview) return;
-
     const badge = document.getElementById('tabBadgeProducts');
     if (badge) { badge.textContent = cache.length; badge.setAttribute('data-count', cache.length); }
-
     updateFilterCounts();
 
     if (cacheLoadError) {
@@ -1002,9 +986,6 @@ async function toggleInStock(id, checked) {
     catch (e) { alert('Не удалось изменить: ' + e.message); }
 }
 
-/* =========================================================
-   ПРОМО
-   ========================================================= */
 async function loadPromo() {
     try {
         const all = await apiGet('/api/products');
@@ -1018,7 +999,6 @@ function renderPromoPreview() {
     const card = document.getElementById('promoPreviewCard');
     const actions = document.getElementById('promoActions');
     if (!empty || !card || !actions) return;
-
     if (!promoCache) {
         empty.style.display = 'block';
         card.style.display = 'none';
@@ -1031,20 +1011,15 @@ function renderPromoPreview() {
 
     const statusClass = promoCache.inStock ? 'promo-admin__status--active' : 'promo-admin__status--hidden';
     const statusText  = promoCache.inStock ? '● Активна' : '○ Скрыта';
-
     const imgHtml = promoCache.image
         ? '<div class="promo-admin__preview-img"><img src="' + esc(promoCache.image) + '" alt=""></div>'
         : '<div class="promo-admin__preview-img promo-admin__preview-img--no-image">📢</div>';
-
-    const textHtml = promoCache.desc
-        ? '<div class="promo-admin__preview-text">' + esc(promoCache.desc) + '</div>' : '';
-    const priceHtml = promoCache.price
-        ? '<div class="promo-admin__preview-price">' + esc(promoCache.price) + '</div>' : '';
+    const textHtml = promoCache.desc ? '<div class="promo-admin__preview-text">' + esc(promoCache.desc) + '</div>' : '';
+    const priceHtml = promoCache.price ? '<div class="promo-admin__preview-price">' + esc(promoCache.price) + '</div>' : '';
 
     card.innerHTML =
         '<div class="promo-admin__status ' + statusClass + '">' + statusText + '</div>' +
-        '<div class="promo-admin__preview">' +
-            imgHtml +
+        '<div class="promo-admin__preview">' + imgHtml +
             '<div class="promo-admin__preview-body">' +
                 '<div class="promo-admin__preview-title">' + esc(promoCache.name) + '</div>' +
                 textHtml + priceHtml +
@@ -1117,9 +1092,6 @@ async function deletePromo() {
     } catch (e) { alert('Не удалось: ' + e.message); }
 }
 
-/* =========================================================
-   ЗАЯВКИ
-   ========================================================= */
 async function renderOrders() {
     const box = document.getElementById('ordersList'); if (!box) return;
     try { ordersCache = await apiGet('/api/orders'); } catch (e) { ordersCache = []; }
@@ -1152,9 +1124,6 @@ async function deleteOrder(id) {
     catch (e) { alert('Не удалось удалить: ' + e.message); }
 }
 
-/* =========================================================
-   ОТЗЫВЫ
-   ========================================================= */
 async function renderAdminReviews() {
     const box = document.getElementById('adminReviewsList'); if (!box) return;
     try { adminReviewsCache = await apiGet('/api/admin/reviews'); } catch (e) { adminReviewsCache = []; }
@@ -1170,9 +1139,6 @@ async function approveReview(id) { try { await apiSend('PUT', '/api/reviews/' + 
 async function hideReview(id) { try { await apiSend('PUT', '/api/reviews/' + encodeURIComponent(id), { status: 'pending' }); await renderAdminReviews(); } catch (e) { alert('Ошибка: ' + e.message); } }
 async function deleteReview(id) { if (!confirm('Удалить отзыв?')) return; try { await apiSend('DELETE', '/api/reviews/' + encodeURIComponent(id)); await renderAdminReviews(); } catch (e) { alert('Ошибка: ' + e.message); } }
 
-/* =========================================================
-   РУЧНОЙ ОТЗЫВ
-   ========================================================= */
 function setManualRating(v) {
     manualRating = v;
     document.querySelectorAll('#manualStars .star-btn').forEach((b, i) => b.classList.toggle('active', (i + 1) <= v));
@@ -1216,9 +1182,6 @@ async function submitManualReview() {
     } finally { btn.disabled = false; btn.textContent = 'Опубликовать'; }
 }
 
-/* =========================================================
-   BIND PHOTO INPUT
-   ========================================================= */
 function bindPhotoInput(inputId, previewId, imgId, setter) {
     const input = document.getElementById(inputId); if (!input) return;
     input.addEventListener('change', function (e) {
