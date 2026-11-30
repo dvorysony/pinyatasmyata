@@ -202,6 +202,9 @@
 
 <script src="app.js"></script>
 <script>
+/* =========================================================
+   КАРТОЧКА ТОВАРА — с поддержкой скидок
+   ========================================================= */
 function productHTML(p, i, badge) {
     const media = p.image
         ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=\'<div class=&quot;product-placeholder&quot;>🧶</div>\';"></div>'
@@ -214,16 +217,24 @@ function productHTML(p, i, badge) {
         ? '<div style="position:absolute;top:14px;right:14px;background:linear-gradient(135deg,#4f7544,#3d5c35);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;box-shadow:0 6px 14px rgba(79,117,68,.35);z-index:5;">' + esc(badge) + '</div>'
         : '';
 
+    /* ✅ Цена с поддержкой скидки (зачёркнутая старая + бейдж −%) */
+    const priceHTML = typeof renderDiscountPrice === 'function'
+        ? renderDiscountPrice(p.price, p.old_price)
+        : '<div class="price">' + esc(p.price || 'по запросу') + '</div>';
+
     return '<article class="product ' + delay + '" style="position:relative;">' +
         badgeHTML +
         media +
         '<div class="product-info">' +
             '<h3>' + esc(p.name) + '</h3>' + desc +
-            '<div class="price">' + esc(p.price || 'по запросу') + '</div>' +
+            priceHTML +
             '<button class="btn btn-primary" type="button" data-product="' + esc(p.name) + '">Заказать</button>' +
         '</div></article>';
 }
 
+/* =========================================================
+   ЗАГРУЗКА ТОВАРОВ ИЗ КАТЕГОРИИ KNIT
+   ========================================================= */
 async function loadKnit() {
     const stockSection = document.getElementById('stockSection');
     const stockList = document.getElementById('stockList');
@@ -258,207 +269,212 @@ async function loadKnit() {
     observeReveals();
 }
 
+/* =========================================================
+   КОНСТРУКТОР — резервная палитра
+   ========================================================= */
 const FALLBACK_PALETTE = [
-    { name: 'Крем',       hex: '#F5EDE0' },
-    { name: 'Айвори',     hex: '#EDE0CB' },
-    { name: 'Беж',        hex: '#D9C4A8' },
-    { name: 'Карамель',   hex: '#B89968' },
-    { name: 'Кофе',       hex: '#8B6F47' },
-    { name: 'Шоколад',    hex: '#5C4433' },
-    { name: 'Тёмный',     hex: '#3D2F24' },
-    { name: 'Синий',      hex: '#39496B' },
-    { name: 'Сталь',      hex: '#5C6F8F' },
-    { name: 'Роза',       hex: '#C9939A' },
-    { name: 'Пудра',      hex: '#E2B7B3' },
-    { name: 'Терракота',  hex: '#A52F52' }
+    { name: 'Крем',         hex: '#F5EDE0' },
+    { name: 'Айвори',       hex: '#EDE0CB' },
+    { name: 'Беж',          hex: '#D9C4A8' },
+    { name: 'Карамель',     hex: '#B89968' },
+    { name: 'Кофе',         hex: '#8B6F47' },
+    { name: 'Шоколад',      hex: '#5C4433' },
+    { name: 'Пыльная роза', hex: '#C9939A' },
+    { name: 'Роза',         hex: '#D67B8E' },
+    { name: 'Вино',         hex: '#A52F52' },
+    { name: 'Коралл',       hex: '#FF765F' },
+    { name: 'Терракота',    hex: '#C77958' },
+    { name: 'Горчица',      hex: '#D4A24C' },
+    { name: 'Олива',        hex: '#9CA36E' },
+    { name: 'Шалфей',       hex: '#A8B89A' },
+    { name: 'Мята',         hex: '#A8D4C0' },
+    { name: 'Море',         hex: '#7BA3B8' },
+    { name: 'Небо',         hex: '#A3C4D4' },
+    { name: 'Лаванда',      hex: '#B6A8D4' },
+    { name: 'Слива',        hex: '#7E5B7E' },
+    { name: 'Пудра',        hex: '#E8C8D0' },
+    { name: 'Молоко',       hex: '#FBF8F4' },
+    { name: 'Туман',        hex: '#D4D0C8' },
+    { name: 'Графит',       hex: '#4A4A4A' },
+    { name: 'Чёрный',       hex: '#211B1D' }
 ];
 
-let PALETTE = FALLBACK_PALETTE.slice();
-let activeOuter  = '#B89968';
-let activeMiddle = '#F5EDE0';
-let activeCenter = '#C9939A';
-
-const CLOTHING = {
-    cardigan:   { label: 'Кардиган', torso: { cols: 4, rows: 5 }, sleeve: { rows: 4 } },
-    sweatshirt: { label: 'Свитшот',  torso: { cols: 4, rows: 3 }, sleeve: { rows: 3 } },
-    shorts:     { label: 'Шорты',    legs: { cols: 2, rows: 5 } }
-};
-
-const state = {
-    cardigan:   { torso: [], sleeveL: [], sleeveR: [] },
-    sweatshirt: { torso: [], sleeveL: [], sleeveR: [] },
-    shorts:     { left: [], right: [] }
+const CLOTHING_CONFIGS = {
+    cardigan:   { label: 'Кардиган', torsoCols: 5, torsoRows: 4, hasSleeves: true,  sleeveRows: 4 },
+    sweatshirt: { label: 'Свитшот',  torsoCols: 5, torsoRows: 3, hasSleeves: true,  sleeveRows: 3 },
+    shorts:     { label: 'Шорты',    hasLegs: true,  legCols: 3, legRows: 3 }
 };
 
 let currentClothing = 'cardigan';
+let yarnColors = [];
+let colorOuter  = '#B89968';
+let colorMiddle = '#F5EDE0';
+let colorCenter = '#C9939A';
 
-function makeResetSquare() {
-    return { outer: '#F0E7D8', middle: '#D9CBB3', center: '#B9A583' };
-}
-
-function initState() {
-    const c = CLOTHING.cardigan;
-    state.cardigan.torso = []; state.cardigan.sleeveL = []; state.cardigan.sleeveR = [];
-    for (let i = 0; i < c.torso.cols * c.torso.rows; i++) state.cardigan.torso.push(makeResetSquare());
-    for (let i = 0; i < c.sleeve.rows; i++) { state.cardigan.sleeveL.push(makeResetSquare()); state.cardigan.sleeveR.push(makeResetSquare()); }
-
-    const s = CLOTHING.sweatshirt;
-    state.sweatshirt.torso = []; state.sweatshirt.sleeveL = []; state.sweatshirt.sleeveR = [];
-    for (let i = 0; i < s.torso.cols * s.torso.rows; i++) state.sweatshirt.torso.push(makeResetSquare());
-    for (let i = 0; i < s.sleeve.rows; i++) { state.sweatshirt.sleeveL.push(makeResetSquare()); state.sweatshirt.sleeveR.push(makeResetSquare()); }
-
-    const sh = CLOTHING.shorts;
-    state.shorts.left = []; state.shorts.right = [];
-    for (let i = 0; i < sh.legs.cols * sh.legs.rows; i++) {
-        state.shorts.left.push(makeResetSquare());
-        state.shorts.right.push(makeResetSquare());
-    }
-}
-
-function grannyHTML(square, collection, index) {
-    return '<button class="granny" type="button" ' +
-        'style="--c1:' + square.outer + ';--c2:' + square.middle + ';--c3:' + square.center + '" ' +
-        'onclick="applyColor(\'' + collection + '\',' + index + ')" title="Квадрат ' + (index + 1) + '"></button>';
-}
-
-function buildGrid(list, collection, cols) {
-    let html = '';
-    for (let r = 0; r < list.length / cols; r++) {
-        html += '<div class="grid-row">';
-        for (let c = 0; c < cols; c++) {
-            const i = r * cols + c;
-            if (list[i]) html += grannyHTML(list[i], collection, i);
-        }
-        html += '</div>';
-    }
-    return html;
-}
-function buildSleeve(list, collection) { return list.map((s, i) => grannyHTML(s, collection, i)).join(''); }
-
-function renderStage() {
-    const stage = document.getElementById('clothingStage');
-    const cfg = CLOTHING[currentClothing];
-
-    if (currentClothing === 'cardigan') {
-        const t = state.cardigan;
-        stage.innerHTML =
-            '<div class="outfit"><div class="cardigan-shape">' +
-                '<div class="cardigan-v-neck"></div>' +
-                '<div class="cardigan-sleeve cardigan-sleeve--left">' + buildSleeve(t.sleeveL, 'cardigan-sleeveL') + '</div>' +
-                '<div class="cardigan-sleeve cardigan-sleeve--right">' + buildSleeve(t.sleeveR, 'cardigan-sleeveR') + '</div>' +
-                '<div class="cardigan-torso">' + buildGrid(t.torso, 'cardigan-torso', cfg.torso.cols) + '</div>' +
-                '<div class="cardigan-placket"></div>' +
-                '<div class="cardigan-hem"></div>' +
-            '</div></div>';
-    } else if (currentClothing === 'sweatshirt') {
-        const s = state.sweatshirt;
-        stage.innerHTML =
-            '<div class="outfit"><div class="sweatshirt-shape">' +
-                '<div class="sweatshirt-neck"></div>' +
-                '<div class="sweatshirt-sleeve sweatshirt-sleeve--left">' + buildSleeve(s.sleeveL, 'sweatshirt-sleeveL') + '</div>' +
-                '<div class="sweatshirt-sleeve sweatshirt-sleeve--right">' + buildSleeve(s.sleeveR, 'sweatshirt-sleeveR') + '</div>' +
-                '<div class="sweatshirt-torso">' + buildGrid(s.torso, 'sweatshirt-torso', cfg.torso.cols) + '</div>' +
-                '<div class="sweatshirt-hem"></div>' +
-            '</div></div>';
-    } else {
-        const sh = state.shorts;
-        stage.innerHTML =
-            '<div class="outfit"><div class="shorts-shape">' +
-                '<div class="shorts-belt"></div>' +
-                '<div class="shorts-legs">' +
-                    '<div class="shorts-leg">' + buildGrid(sh.left, 'shorts-left', cfg.legs.cols) + '</div>' +
-                    '<div class="shorts-leg">' + buildGrid(sh.right, 'shorts-right', cfg.legs.cols) + '</div>' +
-                '</div>' +
-                '<div class="shorts-hem"></div>' +
-            '</div></div>';
-    }
-
-    const count = currentClothing === 'shorts'
-        ? state.shorts.left.length + state.shorts.right.length
-        : (currentClothing === 'cardigan'
-            ? state.cardigan.torso.length + state.cardigan.sleeveL.length + state.cardigan.sleeveR.length
-            : state.sweatshirt.torso.length + state.sweatshirt.sleeveL.length + state.sweatshirt.sleeveR.length);
-
-    document.getElementById('counterSquares').textContent = count;
-    document.getElementById('counterClothing').textContent = cfg.label;
+/* ---------- Палитры ---------- */
+async function loadYarnColors() {
+    try { yarnColors = await apiGet('/api/yarn-colors'); } catch (e) { yarnColors = []; }
+    if (!yarnColors || !yarnColors.length) yarnColors = FALLBACK_PALETTE;
+    renderPalettes();
 }
 
 function renderPalettes() {
-    const boxes = {
-        outer:  document.getElementById('paletteOuter'),
-        middle: document.getElementById('paletteMiddle'),
-        center: document.getElementById('paletteCenter')
-    };
-    const active = { outer: activeOuter, middle: activeMiddle, center: activeCenter };
-
-    Object.keys(boxes).forEach(layer => {
-        if (!PALETTE.length) { boxes[layer].innerHTML = '<p class="palette-empty">Нет цветов</p>'; return; }
-        boxes[layer].innerHTML = PALETTE.map(c => {
-            const isActive = active[layer] === c.hex ? ' active' : '';
-            return '<button class="palette-swatch' + isActive + '" type="button" style="background:' + c.hex + '" title="' + c.name + '" onclick="selectColor(\'' + layer + '\',\'' + c.hex + '\')"></button>';
-        }).join('');
+    ['Outer', 'Middle', 'Center'].forEach(layer => {
+        const box = document.getElementById('palette' + layer);
+        if (!box) return;
+        const current = layer === 'Outer' ? colorOuter : layer === 'Middle' ? colorMiddle : colorCenter;
+        box.innerHTML = yarnColors.map(c =>
+            '<button class="palette-swatch' + (c.hex.toLowerCase() === current.toLowerCase() ? ' active' : '') + '" ' +
+                'type="button" style="background:' + esc(c.hex) + '" title="' + esc(c.name) + '" ' +
+                'onclick="selectColor(\'' + layer + '\', \'' + esc(c.hex) + '\', this)"></button>'
+        ).join('');
     });
 }
 
-function selectColor(layer, hex) {
-    if (layer === 'outer')  activeOuter  = hex;
-    if (layer === 'middle') activeMiddle = hex;
-    if (layer === 'center') activeCenter = hex;
-    renderPalettes();
+function selectColor(layer, hex, btn) {
+    if (layer === 'Outer')       colorOuter  = hex;
+    else if (layer === 'Middle') colorMiddle = hex;
+    else                         colorCenter = hex;
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.palette-swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
 }
 
-function applyColor(collection, index) {
-    const square = { outer: activeOuter, middle: activeMiddle, center: activeCenter };
-    const [group, part] = collection.split('-');
-    if (group === 'cardigan' || group === 'sweatshirt') {
-        if (part === 'torso')   state[group].torso[index]   = square;
-        if (part === 'sleeveL') state[group].sleeveL[index] = square;
-        if (part === 'sleeveR') state[group].sleeveR[index] = square;
-    } else if (group === 'shorts') {
-        if (part === 'left')  state.shorts.left[index]  = square;
-        if (part === 'right') state.shorts.right[index] = square;
-    }
-    renderStage();
+/* ---------- Квадраты ---------- */
+function grannySquare(area, r, c) {
+    return '<button class="granny" ' +
+        'data-area="' + area + '" data-r="' + r + '" data-c="' + c + '" ' +
+        'style="--c1:' + colorOuter + ';--c2:' + colorMiddle + ';--c3:' + colorCenter + '" ' +
+        'onclick="paintSquare(this)"></button>';
 }
 
-function applyToAll() {
-    const square = { outer: activeOuter, middle: activeMiddle, center: activeCenter };
-    if (currentClothing === 'shorts') {
-        for (let i = 0; i < state.shorts.left.length; i++)  state.shorts.left[i]  = { ...square };
-        for (let i = 0; i < state.shorts.right.length; i++) state.shorts.right[i] = { ...square };
-    } else {
-        const s = state[currentClothing];
-        for (let i = 0; i < s.torso.length; i++)   s.torso[i]   = { ...square };
-        for (let i = 0; i < s.sleeveL.length; i++) s.sleeveL[i] = { ...square };
-        for (let i = 0; i < s.sleeveR.length; i++) s.sleeveR[i] = { ...square };
-    }
-    renderStage();
+function paintSquare(btn) {
+    btn.style.setProperty('--c1', colorOuter);
+    btn.style.setProperty('--c2', colorMiddle);
+    btn.style.setProperty('--c3', colorCenter);
 }
 
-function resetConstructor() { initState(); renderStage(); }
-
-function switchClothing(key, btn) {
-    currentClothing = key;
-    document.querySelectorAll('.clothing-tab').forEach(t => t.classList.remove('active'));
+/* ---------- Переключение одежды ---------- */
+function switchClothing(type, btn) {
+    currentClothing = type;
+    document.querySelectorAll('.clothing-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    renderStage();
+    renderClothing();
 }
 
-async function loadYarnColors() {
-    let colors = [];
-    try { colors = await apiGet('/api/yarn-colors'); } catch (e) { colors = []; }
-    PALETTE = (Array.isArray(colors) && colors.length) ? colors : FALLBACK_PALETTE.slice();
-    activeOuter  = PALETTE[Math.min(3, PALETTE.length - 1)].hex;
-    activeMiddle = PALETTE[0].hex;
-    activeCenter = PALETTE[Math.min(9, PALETTE.length - 1)].hex;
+function renderClothing() {
+    const stage = document.getElementById('clothingStage');
+    if (!stage) return;
+    const cfg = CLOTHING_CONFIGS[currentClothing];
+
+    if (currentClothing === 'shorts')          stage.innerHTML = renderShorts(cfg);
+    else if (currentClothing === 'sweatshirt') stage.innerHTML = renderSweatshirt(cfg);
+    else                                       stage.innerHTML = renderCardigan(cfg);
+
+    updateCounter();
+}
+
+function renderCardigan(cfg) {
+    let torsoHTML = '';
+    for (let r = 0; r < cfg.torsoRows; r++) {
+        torsoHTML += '<div class="grid-row">';
+        for (let c = 0; c < cfg.torsoCols; c++) torsoHTML += grannySquare('torso', r, c);
+        torsoHTML += '</div>';
+    }
+    let leftSleeve = '', rightSleeve = '';
+    for (let r = 0; r < cfg.sleeveRows; r++) {
+        leftSleeve  += grannySquare('sleeveL', r, 0);
+        rightSleeve += grannySquare('sleeveR', r, 0);
+    }
+    return '<div class="outfit">' +
+        '<div class="cardigan-shape">' +
+            '<div class="cardigan-v-neck"></div>' +
+            '<div class="cardigan-placket"></div>' +
+            '<div class="cardigan-sleeve cardigan-sleeve--left">'  + leftSleeve  + '</div>' +
+            '<div class="cardigan-sleeve cardigan-sleeve--right">' + rightSleeve + '</div>' +
+            '<div class="cardigan-torso">' + torsoHTML + '</div>' +
+            '<div class="cardigan-hem"></div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderSweatshirt(cfg) {
+    let torsoHTML = '';
+    for (let r = 0; r < cfg.torsoRows; r++) {
+        torsoHTML += '<div class="grid-row">';
+        for (let c = 0; c < cfg.torsoCols; c++) torsoHTML += grannySquare('torso', r, c);
+        torsoHTML += '</div>';
+    }
+    let leftSleeve = '', rightSleeve = '';
+    for (let r = 0; r < cfg.sleeveRows; r++) {
+        leftSleeve  += grannySquare('sleeveL', r, 0);
+        rightSleeve += grannySquare('sleeveR', r, 0);
+    }
+    return '<div class="outfit">' +
+        '<div class="sweatshirt-shape">' +
+            '<div class="sweatshirt-neck"></div>' +
+            '<div class="sweatshirt-sleeve sweatshirt-sleeve--left">'  + leftSleeve  + '</div>' +
+            '<div class="sweatshirt-sleeve sweatshirt-sleeve--right">' + rightSleeve + '</div>' +
+            '<div class="sweatshirt-torso">' + torsoHTML + '</div>' +
+            '<div class="sweatshirt-hem"></div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderShorts(cfg) {
+    let leftLeg = '', rightLeg = '';
+    for (let r = 0; r < cfg.legRows; r++) {
+        let rowL = '<div class="grid-row">';
+        let rowR = '<div class="grid-row">';
+        for (let c = 0; c < cfg.legCols; c++) {
+            rowL += grannySquare('legL', r, c);
+            rowR += grannySquare('legR', r, c);
+        }
+        rowL += '</div>'; rowR += '</div>';
+        leftLeg += rowL; rightLeg += rowR;
+    }
+    return '<div class="outfit">' +
+        '<div class="shorts-shape">' +
+            '<div class="shorts-belt"></div>' +
+            '<div class="shorts-legs">' +
+                '<div class="shorts-leg">' + leftLeg  + '</div>' +
+                '<div class="shorts-leg">' + rightLeg + '</div>' +
+            '</div>' +
+            '<div class="shorts-hem"></div>' +
+        '</div>' +
+    '</div>';
+}
+
+function updateCounter() {
+    const counter = document.getElementById('counterSquares');
+    const label   = document.getElementById('counterClothing');
+    if (counter) counter.textContent = document.querySelectorAll('#clothingStage .granny').length;
+    if (label)   label.textContent   = CLOTHING_CONFIGS[currentClothing].label;
+}
+
+/* ---------- Кнопки ---------- */
+function applyToAll() {
+    document.querySelectorAll('#clothingStage .granny').forEach(btn => {
+        btn.style.setProperty('--c1', colorOuter);
+        btn.style.setProperty('--c2', colorMiddle);
+        btn.style.setProperty('--c3', colorCenter);
+    });
+}
+
+function resetConstructor() {
+    colorOuter  = '#B89968';
+    colorMiddle = '#F5EDE0';
+    colorCenter = '#C9939A';
     renderPalettes();
+    renderClothing();
 }
 
-renderPalettes();
-initState();
-renderStage();
-loadYarnColors().then(() => renderStage());
+/* =========================================================
+   СТАРТ
+   ========================================================= */
 loadKnit();
+loadYarnColors();
+renderClothing();
 </script>
 <script src="mobile-app.js" defer></script>
 </body>
