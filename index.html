@@ -346,17 +346,35 @@
                 </div>
                 <div id="adminReviewsList" class="admin-list"></div>
             </div>
+
+            <!-- НОВАЯ КРАСИВАЯ ВКЛАДКА «АКЦИЯ» -->
             <div class="admin-panel-view" data-view="promo">
-                <div class="admin-empty" id="promoEmpty" style="display:none">
-                    <div class="admin-empty__icon">📢</div>
-                    <p class="admin-empty__text">Промо-пост не задан. Он появится над каталогом.</p>
-                </div>
-                <div id="promoPreviewCard" style="display:none"></div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-                    <button class="btn btn-primary btn-small" type="button" onclick="openPromoEditor()">✏️ Редактировать акцию</button>
-                    <button class="btn btn-outline btn-small" type="button" onclick="deletePromo()" id="promoDeleteBtn" style="display:none">🗑 Удалить</button>
+                <div class="promo-admin">
+                    <div class="promo-admin__header">
+                        <div class="promo-admin__icon">📢</div>
+                        <div>
+                            <h3 class="promo-admin__title">Акция над каталогом</h3>
+                            <p class="promo-admin__subtitle">Показывается всем посетителям перед каталогом. Можно добавить картинку, текст и цену.</p>
+                        </div>
+                    </div>
+
+                    <div id="promoEmpty" class="promo-admin__empty" style="display:none">
+                        <div class="promo-admin__empty-icon">📢</div>
+                        <h4>Акция пока не создана</h4>
+                        <p>Сделайте красивый баннер — он появится над каталогом и привлечёт внимание покупателей.</p>
+                        <button class="btn btn-primary btn-small" type="button" onclick="openPromoEditor()">Создать акцию</button>
+                    </div>
+
+                    <div id="promoPreviewCard" style="display:none"></div>
+
+                    <div class="promo-admin__actions" id="promoActions" style="display:none">
+                        <button class="btn btn-primary btn-small" type="button" onclick="openPromoEditor()">✏️ Редактировать</button>
+                        <a class="btn btn-outline btn-small" href="catalog.html" target="_blank" rel="noopener">👁 Посмотреть в каталоге</a>
+                        <button class="btn btn-outline btn-small" type="button" onclick="deletePromo()">🗑 Удалить</button>
+                    </div>
                 </div>
             </div>
+
             <div class="admin-panel-view" data-view="colors">
                 <div class="admin-empty">
                     <div class="admin-empty__icon">🎨</div>
@@ -578,6 +596,7 @@
 <script src="app.js"></script>
 <script>
 let cache = [];
+let cacheLoadError = null;
 let ordersCache = [];
 let reviewsCache = [];
 let adminReviewsCache = [];
@@ -634,6 +653,25 @@ function setStockFilter(type, btn) {
     renderPreview();
 }
 function filterProducts(q) { productSearch = String(q || '').toLowerCase().trim(); renderPreview(); }
+function resetAdminFilter() {
+    stockFilter = 'all';
+    productSearch = '';
+    const searchInput = document.querySelector('.admin-search');
+    if (searchInput) searchInput.value = '';
+    document.querySelectorAll('.admin-filter').forEach(b => b.classList.remove('active'));
+    const allBtn = document.querySelector('.admin-filter');
+    if (allBtn) allBtn.classList.add('active');
+    renderPreview();
+}
+function updateFilterCounts() {
+    const total = cache.length;
+    const inStock = cache.filter(p => p.inStock).length;
+    const examples = total - inStock;
+    const filters = document.querySelectorAll('.admin-filter');
+    if (filters[0]) filters[0].textContent = 'Все (' + total + ')';
+    if (filters[1]) filters[1].textContent = 'В наличии (' + inStock + ')';
+    if (filters[2]) filters[2].textContent = 'Примеры (' + examples + ')';
+}
 
 function openAddProduct() {
     ['productName','productDesc','productPrice','productPriceTo','productOldPrice'].forEach(id => {
@@ -724,7 +762,10 @@ async function saveOldPrice(id, value) {
         item.old_price = formatted;
         flashRow(id);
         await renderCatalog();
-    } catch (e) { alert('Не удалось сохранить старую цену: ' + e.message); }
+    } catch (e) {
+        alert('Не удалось сохранить старую цену: ' + e.message +
+              '\n\nВозможно, в БД нет колонки old_price. Выполните в Supabase:\nALTER TABLE products ADD COLUMN IF NOT EXISTS old_price text DEFAULT \'\';');
+    }
 }
 
 function updatePricePreview() {
@@ -751,6 +792,9 @@ function onMainCategoryChange() {
     else label.textContent = 'Подкатегория';
 }
 
+/* =========================================================
+   РЕНДЕР СПИСКА ТОВАРОВ
+   ========================================================= */
 function renderPreview() {
     const preview = document.getElementById('preview');
     if (!preview) return;
@@ -758,84 +802,112 @@ function renderPreview() {
     const badge = document.getElementById('tabBadgeProducts');
     if (badge) { badge.textContent = cache.length; badge.setAttribute('data-count', cache.length); }
 
+    updateFilterCounts();
+
+    if (cacheLoadError) {
+        preview.innerHTML = '<div class="admin-empty">' +
+            '<div class="admin-empty__icon">⚠️</div>' +
+            '<p class="admin-empty__text">Ошибка загрузки: ' + esc(cacheLoadError.message) + '</p>' +
+            '<button class="btn btn-primary btn-small" type="button" onclick="renderCatalog()" style="margin-top:14px">Повторить</button>' +
+        '</div>';
+        return;
+    }
+
     let list = cache.slice();
     if (stockFilter === 'stock')    list = list.filter(p => p.inStock);
     if (stockFilter === 'examples') list = list.filter(p => !p.inStock);
     if (productSearch) list = list.filter(p => (p.name || '').toLowerCase().includes(productSearch));
 
     if (!list.length) {
-        preview.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">📦</div><p class="admin-empty__text">' +
-            (cache.length ? 'Ничего не найдено' : 'Пока ничего не добавлено') + '</p></div>';
+        if (cache.length && (stockFilter !== 'all' || productSearch)) {
+            preview.innerHTML = '<div class="admin-empty">' +
+                '<div class="admin-empty__icon">🔍</div>' +
+                '<p class="admin-empty__text">По фильтру ничего не найдено</p>' +
+                '<button class="btn btn-soft btn-small" type="button" onclick="resetAdminFilter()" style="margin-top:14px">Показать все товары</button>' +
+            '</div>';
+        } else {
+            preview.innerHTML = '<div class="admin-empty">' +
+                '<div class="admin-empty__icon">📦</div>' +
+                '<p class="admin-empty__text">Пока ничего не добавлено</p>' +
+            '</div>';
+        }
         return;
     }
 
-    preview.innerHTML = list.map(p => {
-        const pMain = p.category_main || 'pinyaty';
-        const pSub = p.category_sub || p.category || 'other';
-        const parsed = parsePrice(p.price);
-        const priceFrom = parsed.from || '';
-        const priceTo = parsed.to || '';
-        const priceType = parsed.type || 'fixed';
-        const disc = getDiscountInfo(p);
+    try {
+        preview.innerHTML = list.map(p => renderAdminRow(p)).join('');
+        setTimeout(() => preview.querySelectorAll('.ar-input--desc').forEach(ta => autoGrow(ta)), 0);
+    } catch (err) {
+        console.error('renderPreview error:', err);
+        preview.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">⚠️</div>' +
+            '<p class="admin-empty__text">Ошибка отображения: ' + esc(err.message) + '</p></div>';
+    }
+}
 
-        const mainOpts = MAIN_CATEGORIES.map(c =>
-            '<option value="' + c.key + '"' + (c.key === pMain ? ' selected' : '') + '>' + c.label + '</option>'
-        ).join('');
-        const subsForThis = SUB_CATEGORIES[pMain] || [];
-        const subOpts = subsForThis.map(c =>
-            '<option value="' + c.key + '"' + (c.key === pSub ? ' selected' : '') + '>' + c.label + '</option>'
-        ).join('');
-        const subSelect = (pMain === 'balls') ? '' :
-            '<select class="ar-select ar-select--sub" onchange="changeSubCategory(\'' + esc(p.id) + '\', this.value)">' + subOpts + '</select>';
+function renderAdminRow(p) {
+    const pMain = p.category_main || 'pinyaty';
+    const pSub = p.category_sub || p.category || 'other';
+    const parsed = parsePrice(p.price);
+    const priceFrom = parsed.from || '';
+    const priceTo = parsed.to || '';
+    const priceType = parsed.type || 'fixed';
+    const disc = typeof getDiscountInfo === 'function' ? getDiscountInfo(p) : null;
 
-        const priceToWrap = priceType === 'range'
-            ? '<input class="ar-input ar-input--price-to" type="text" inputmode="numeric" value="' + esc(priceTo) + '" placeholder="до" onblur="savePriceRange(\'' + esc(p.id) + '\', this.value)">'
-            : '';
+    const mainOpts = MAIN_CATEGORIES.map(c =>
+        '<option value="' + c.key + '"' + (c.key === pMain ? ' selected' : '') + '>' + c.label + '</option>'
+    ).join('');
+    const subsForThis = SUB_CATEGORIES[pMain] || [];
+    const subOpts = subsForThis.map(c =>
+        '<option value="' + c.key + '"' + (c.key === pSub ? ' selected' : '') + '>' + c.label + '</option>'
+    ).join('');
+    const subSelect = (pMain === 'balls') ? '' :
+        '<select class="ar-select ar-select--sub" onchange="changeSubCategory(\'' + esc(p.id) + '\', this.value)">' + subOpts + '</select>';
 
-        const discBadge = disc
-            ? '<span class="ar-discount-badge" title="Скидка">−' + disc.percent + '%</span>'
-            : '';
+    const priceToWrap = priceType === 'range'
+        ? '<input class="ar-input ar-input--price-to" type="text" inputmode="numeric" value="' + esc(priceTo) + '" placeholder="до" onblur="savePriceRange(\'' + esc(p.id) + '\', this.value)">'
+        : '';
 
-        return '' +
-        '<div class="admin-row" data-id="' + esc(p.id) + '">' +
-            '<div class="admin-row__thumb"><img src="' + esc(p.image) + '" alt="" onerror="this.style.background=\'#E9D9D2\'"></div>' +
-            '<div class="admin-row__info">' +
-                '<input class="ar-input ar-input--title" type="text" value="' + esc(p.name) + '" placeholder="Название" ' +
-                    'onblur="saveField(\'' + esc(p.id) + '\',\'name\',this.value)">' +
-                '<textarea class="ar-input ar-input--desc" rows="1" placeholder="Короткое описание" ' +
-                    'onblur="saveField(\'' + esc(p.id) + '\',\'desc\',this.value)" oninput="autoGrow(this)">' + esc(p.desc || '') + '</textarea>' +
+    const discBadge = disc
+        ? '<span class="ar-discount-badge" title="Скидка">−' + disc.percent + '%</span>'
+        : '';
+
+    return '' +
+    '<div class="admin-row" data-id="' + esc(p.id) + '">' +
+        '<div class="admin-row__thumb"><img src="' + esc(p.image) + '" alt="" onerror="this.style.background=\'#E9D9D2\'"></div>' +
+        '<div class="admin-row__info">' +
+            '<input class="ar-input ar-input--title" type="text" value="' + esc(p.name) + '" placeholder="Название" ' +
+                'onblur="saveField(\'' + esc(p.id) + '\',\'name\',this.value)">' +
+            '<textarea class="ar-input ar-input--desc" rows="1" placeholder="Короткое описание" ' +
+                'onblur="saveField(\'' + esc(p.id) + '\',\'desc\',this.value)" oninput="autoGrow(this)">' + esc(p.desc || '') + '</textarea>' +
+        '</div>' +
+        '<div class="admin-row__price">' +
+            '<div class="ar-price-wrap">' +
+                '<input class="ar-input ar-input--price" type="text" inputmode="numeric" value="' + esc(priceFrom) + '" placeholder="0" ' +
+                    'onblur="savePriceQuick(\'' + esc(p.id) + '\', this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">' +
+                '<span class="ar-price-cur">₽</span>' +
             '</div>' +
-            '<div class="admin-row__price">' +
-                '<div class="ar-price-wrap">' +
-                    '<input class="ar-input ar-input--price" type="text" inputmode="numeric" value="' + esc(priceFrom) + '" placeholder="0" ' +
-                        'onblur="savePriceQuick(\'' + esc(p.id) + '\', this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">' +
-                    '<span class="ar-price-cur">₽</span>' +
-                '</div>' +
-                '<div class="ar-price-old-wrap">' +
-                    '<input class="ar-input ar-input--price-old" type="text" inputmode="numeric" value="' + esc(p.old_price || '') + '" placeholder="старая цена" ' +
-                        'onblur="saveOldPrice(\'' + esc(p.id) + '\', this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">' +
-                    discBadge +
-                '</div>' +
-                '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
-                    '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
-                    '<option value="fixed"' + (priceType === 'fixed' ? ' selected' : '') + '>фикс</option>' +
-                    '<option value="range"' + (priceType === 'range' ? ' selected' : '') + '>от–до</option>' +
-                '</select>' + priceToWrap +
+            '<div class="ar-price-old-wrap">' +
+                '<input class="ar-input ar-input--price-old" type="text" inputmode="numeric" value="' + esc(p.old_price || '') + '" placeholder="старая цена" ' +
+                    'onblur="saveOldPrice(\'' + esc(p.id) + '\', this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">' +
+                discBadge +
             '</div>' +
-            '<div class="admin-row__cats">' +
-                '<select class="ar-select ar-select--main" onchange="changeMainCategory(\'' + esc(p.id) + '\', this.value)">' + mainOpts + '</select>' +
-                subSelect +
-            '</div>' +
-            '<div class="admin-row__stock"><label class="ar-stock" title="В наличии">' +
-                '<input type="checkbox" ' + (p.inStock ? 'checked' : '') + ' onchange="toggleInStock(\'' + esc(p.id) + '\', this.checked)">' +
-                '<span>В наличии</span></label></div>' +
-            '<div class="admin-row__actions">' +
-                '<button class="ar-btn" type="button" title="Удалить" onclick="deleteProduct(\'' + esc(p.id) + '\')">×</button>' +
-            '</div>' +
-        '</div>';
-    }).join('');
-
-    setTimeout(() => preview.querySelectorAll('.ar-input--desc').forEach(ta => autoGrow(ta)), 0);
+            '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
+                '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
+                '<option value="fixed"' + (priceType === 'fixed' ? ' selected' : '') + '>фикс</option>' +
+                '<option value="range"' + (priceType === 'range' ? ' selected' : '') + '>от–до</option>' +
+            '</select>' + priceToWrap +
+        '</div>' +
+        '<div class="admin-row__cats">' +
+            '<select class="ar-select ar-select--main" onchange="changeMainCategory(\'' + esc(p.id) + '\', this.value)">' + mainOpts + '</select>' +
+            subSelect +
+        '</div>' +
+        '<div class="admin-row__stock"><label class="ar-stock" title="В наличии">' +
+            '<input type="checkbox" ' + (p.inStock ? 'checked' : '') + ' onchange="toggleInStock(\'' + esc(p.id) + '\', this.checked)">' +
+            '<span>В наличии</span></label></div>' +
+        '<div class="admin-row__actions">' +
+            '<button class="ar-btn" type="button" title="Удалить" onclick="deleteProduct(\'' + esc(p.id) + '\')">×</button>' +
+        '</div>' +
+    '</div>';
 }
 
 async function toggleAdmin() {
@@ -872,7 +944,12 @@ async function renderCatalog() {
     try {
         const all = await apiGet('/api/products');
         cache = all.filter(p => p.category_main !== '_promo');
-    } catch (e) { cache = []; }
+        cacheLoadError = null;
+    } catch (e) {
+        console.error('renderCatalog error:', e);
+        cacheLoadError = e;
+        if (!cache || !cache.length) cache = [];
+    }
     renderPreview();
 }
 
@@ -925,7 +1002,9 @@ async function toggleInStock(id, checked) {
     catch (e) { alert('Не удалось изменить: ' + e.message); }
 }
 
-/* ПРОМО */
+/* =========================================================
+   ПРОМО
+   ========================================================= */
 async function loadPromo() {
     try {
         const all = await apiGet('/api/products');
@@ -937,32 +1016,38 @@ async function loadPromo() {
 function renderPromoPreview() {
     const empty = document.getElementById('promoEmpty');
     const card = document.getElementById('promoPreviewCard');
-    const delBtn = document.getElementById('promoDeleteBtn');
-    if (!empty || !card) return;
+    const actions = document.getElementById('promoActions');
+    if (!empty || !card || !actions) return;
+
     if (!promoCache) {
         empty.style.display = 'block';
         card.style.display = 'none';
-        if (delBtn) delBtn.style.display = 'none';
+        actions.style.display = 'none';
         return;
     }
     empty.style.display = 'none';
     card.style.display = 'block';
-    if (delBtn) delBtn.style.display = 'inline-flex';
+    actions.style.display = 'flex';
 
-    const img = promoCache.image
-        ? '<div class="promo-preview-card__img"><img src="' + esc(promoCache.image) + '" alt=""></div>'
-        : '';
-    const price = promoCache.price ? '<div class="promo-preview-card__price">' + esc(promoCache.price) + '</div>' : '';
-    const status = promoCache.inStock
-        ? '<div class="promo-preview-card__status promo-preview-card__status--active">● Активна</div>'
-        : '<div class="promo-preview-card__status promo-preview-card__status--hidden">○ Скрыта</div>';
+    const statusClass = promoCache.inStock ? 'promo-admin__status--active' : 'promo-admin__status--hidden';
+    const statusText  = promoCache.inStock ? '● Активна' : '○ Скрыта';
+
+    const imgHtml = promoCache.image
+        ? '<div class="promo-admin__preview-img"><img src="' + esc(promoCache.image) + '" alt=""></div>'
+        : '<div class="promo-admin__preview-img promo-admin__preview-img--no-image">📢</div>';
+
+    const textHtml = promoCache.desc
+        ? '<div class="promo-admin__preview-text">' + esc(promoCache.desc) + '</div>' : '';
+    const priceHtml = promoCache.price
+        ? '<div class="promo-admin__preview-price">' + esc(promoCache.price) + '</div>' : '';
 
     card.innerHTML =
-        '<div class="promo-preview-card">' + img +
-            '<div class="promo-preview-card__body">' +
-                '<div class="promo-preview-card__title">' + esc(promoCache.name) + '</div>' +
-                '<div class="promo-preview-card__text">' + esc(promoCache.desc || '') + '</div>' +
-                price + status +
+        '<div class="promo-admin__status ' + statusClass + '">' + statusText + '</div>' +
+        '<div class="promo-admin__preview">' +
+            imgHtml +
+            '<div class="promo-admin__preview-body">' +
+                '<div class="promo-admin__preview-title">' + esc(promoCache.name) + '</div>' +
+                textHtml + priceHtml +
             '</div>' +
         '</div>';
 }
@@ -1032,7 +1117,9 @@ async function deletePromo() {
     } catch (e) { alert('Не удалось: ' + e.message); }
 }
 
-/* ЗАЯВКИ */
+/* =========================================================
+   ЗАЯВКИ
+   ========================================================= */
 async function renderOrders() {
     const box = document.getElementById('ordersList'); if (!box) return;
     try { ordersCache = await apiGet('/api/orders'); } catch (e) { ordersCache = []; }
@@ -1065,7 +1152,9 @@ async function deleteOrder(id) {
     catch (e) { alert('Не удалось удалить: ' + e.message); }
 }
 
-/* ОТЗЫВЫ */
+/* =========================================================
+   ОТЗЫВЫ
+   ========================================================= */
 async function renderAdminReviews() {
     const box = document.getElementById('adminReviewsList'); if (!box) return;
     try { adminReviewsCache = await apiGet('/api/admin/reviews'); } catch (e) { adminReviewsCache = []; }
@@ -1081,7 +1170,9 @@ async function approveReview(id) { try { await apiSend('PUT', '/api/reviews/' + 
 async function hideReview(id) { try { await apiSend('PUT', '/api/reviews/' + encodeURIComponent(id), { status: 'pending' }); await renderAdminReviews(); } catch (e) { alert('Ошибка: ' + e.message); } }
 async function deleteReview(id) { if (!confirm('Удалить отзыв?')) return; try { await apiSend('DELETE', '/api/reviews/' + encodeURIComponent(id)); await renderAdminReviews(); } catch (e) { alert('Ошибка: ' + e.message); } }
 
-/* РУЧНОЙ ОТЗЫВ */
+/* =========================================================
+   РУЧНОЙ ОТЗЫВ
+   ========================================================= */
 function setManualRating(v) {
     manualRating = v;
     document.querySelectorAll('#manualStars .star-btn').forEach((b, i) => b.classList.toggle('active', (i + 1) <= v));
@@ -1125,7 +1216,9 @@ async function submitManualReview() {
     } finally { btn.disabled = false; btn.textContent = 'Опубликовать'; }
 }
 
-/* BIND PHOTO INPUT */
+/* =========================================================
+   BIND PHOTO INPUT
+   ========================================================= */
 function bindPhotoInput(inputId, previewId, imgId, setter) {
     const input = document.getElementById(inputId); if (!input) return;
     input.addEventListener('change', function (e) {
