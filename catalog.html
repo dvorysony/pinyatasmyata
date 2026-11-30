@@ -55,56 +55,27 @@
 <section style="padding-top:20px;padding-bottom:96px">
     <div class="container">
 
-        <!-- РЕКЛАМНЫЙ БАННЕР АКЦИИ (из админки) -->
-        <div class="promo-hero" id="promoBanner" style="display:none">
-            <div class="promo-hero__glow promo-hero__glow--1"></div>
-            <div class="promo-hero__glow promo-hero__glow--2"></div>
-            <div class="promo-hero__shine"></div>
-            <div class="promo-hero__ribbon"><span>🔥 Спецпредложение</span></div>
-            <div class="promo-hero__inner">
-                <div class="promo-hero__image" id="promoBannerImage"></div>
-                <div class="promo-hero__body">
-                    <div class="promo-hero__badge" id="promoBannerEyebrow" style="display:none">
-                        <span class="promo-hero__badge-dot"></span>
-                        Акция
-                    </div>
-                    <h2 class="promo-hero__title" id="promoBannerTitle"></h2>
-                    <p class="promo-hero__text" id="promoBannerText"></p>
-                    <div class="promo-hero__footer">
-                        <div class="promo-hero__price" id="promoBannerPrice" style="display:none"></div>
-                        <button class="promo-hero__btn" type="button" id="promoBannerBtn" style="display:none" onclick="orderPromo()">
-                            <span>Заказать</span>
-                            <span class="promo-hero__btn-arrow">→</span>
-                        </button>
-                    </div>
-                </div>
+        <!-- Промо-баннер из админки -->
+        <div class="promo-banner" id="promoBanner" style="display:none">
+            <div class="promo-banner__image" id="promoBannerImage"></div>
+            <div class="promo-banner__content">
+                <h2 class="promo-banner__title" id="promoBannerTitle"></h2>
+                <p class="promo-banner__text" id="promoBannerText"></p>
+                <div class="promo-banner__price" id="promoBannerPrice" style="display:none"></div>
             </div>
         </div>
 
-        <!-- МИНИ-БАННЕР «ПИНЬЯТА-СЮРПРИЗ» -->
-        <div class="surprise-banner">
-            <div class="surprise-banner__body">
-                <div class="surprise-banner__title">Пиньята-Сюрприз</div>
-                <div class="surprise-banner__desc">Любая пиньята + вязаная игрушка</div>
-            </div>
-            <button class="surprise-banner__badge" type="button" onclick="orderSurprise()">
-                <span>2 500 ₽</span>
-                <span class="surprise-banner__arrow">→</span>
-            </button>
+        <!-- Основные категории -->
+        <div class="cats" id="mainCats"></div>
+
+        <!-- Подкатегории -->
+        <div class="cats cats-sub" id="subCats"></div>
+
+        <!-- Фильтр «Все / В наличии» -->
+        <div class="catalog-stock-filter" id="stockFilter">
+            <button type="button" data-filter="all" class="active" onclick="setCatalogStockFilter('all', this)">Все</button>
+            <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
         </div>
-
-        <!-- Верхний уровень: Пиньяты / Шары -->
-        <div class="segmented" id="mainCats"></div>
-
-        <!-- Подкатегории: горизонтальные чипсы -->
-        <div class="chips-scroll" id="subCats"></div>
-
-        <!-- Тоггл «Только в наличии» -->
-        <label class="stock-toggle">
-            <input type="checkbox" id="stockToggle" onchange="setCatalogStockFilter(this.checked)">
-            <span class="stock-toggle__switch"></span>
-            <span class="stock-toggle__label">Только в наличии</span>
-        </label>
 
         <!-- Сетка товаров -->
         <div class="catalog" id="productList">
@@ -163,6 +134,7 @@
     </div>
 </footer>
 
+<!-- ЗАЯВКА -->
 <div class="modal-bg" id="orderModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeOrder()" aria-label="Закрыть">×</button>
@@ -189,7 +161,6 @@ let allProducts = [];
 let currentMain = 'pinyaty';
 let currentSub  = 'all';
 let currentStock = 'all';
-let currentPromo = null;
 
 const MAIN_CATEGORIES = [
     { key: 'pinyaty', label: 'Пиньяты', icon: '🎉' },
@@ -201,7 +172,7 @@ const SUB_CATEGORIES = {
         { key: 'all',     label: 'Все пиньяты' },
         { key: 'newyear', label: '🎄 Новогодние' },
         { key: 'shar',    label: 'Пиньята-шар' },
-        { key: 'shayby',  label: 'Пиньята-шайба' },
+        { key: 'shayby',  label: 'Пиньяты-шайбы' },
         { key: '3d',      label: '3D-фигуры' },
         { key: 'cifry',   label: 'Цифры' },
         { key: 'torti',   label: 'Торты' },
@@ -216,20 +187,15 @@ async function loadPromoBanner() {
     if (!banner) return;
     let promo = null;
     try { promo = await apiGet('/api/promo'); } catch (e) { promo = null; }
-    if (!promo) { banner.style.display = 'none'; currentPromo = null; return; }
-
-    currentPromo = promo;
+    if (!promo) { banner.style.display = 'none'; return; }
 
     document.getElementById('promoBannerTitle').textContent = promo.name || '';
     document.getElementById('promoBannerText').textContent  = promo.desc || '';
 
-    const eyebrow = document.getElementById('promoBannerEyebrow');
-    if (eyebrow) eyebrow.style.display = 'inline-flex';
-
     const priceEl = document.getElementById('promoBannerPrice');
     if (promo.price) {
         priceEl.textContent = promo.price;
-        priceEl.style.display = 'inline-flex';
+        priceEl.style.display = 'block';
     } else {
         priceEl.style.display = 'none';
     }
@@ -238,26 +204,13 @@ async function loadPromoBanner() {
     if (promo.image) {
         imgWrap.innerHTML = '<img src="' + esc(promo.image) + '" alt="" loading="lazy">';
         imgWrap.style.display = 'block';
-        banner.classList.remove('promo-hero--no-image');
+        banner.classList.remove('promo-banner--no-image');
     } else {
         imgWrap.innerHTML = '';
         imgWrap.style.display = 'none';
-        banner.classList.add('promo-hero--no-image');
+        banner.classList.add('promo-banner--no-image');
     }
-
-    const btn = document.getElementById('promoBannerBtn');
-    if (btn) btn.style.display = 'inline-flex';
-
-    banner.style.display = 'block';
-}
-
-function orderPromo() {
-    if (!currentPromo || !currentPromo.name) { openOrder(); return; }
-    openOrderFor('Акция: ' + currentPromo.name);
-}
-
-function orderSurprise() {
-    openOrderFor('Пиньята-Сюрприз (2 500 ₽)');
+    banner.style.display = 'grid';
 }
 
 /* ---------- ЗАГРУЗКА ---------- */
@@ -301,31 +254,25 @@ function productHTML(p, i, badge) {
     '</article>';
 }
 
-/* ---------- ВЕРХНИЙ УРОВЕНЬ (segmented) ---------- */
+/* ---------- ТАБЫ ---------- */
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
     box.innerHTML = MAIN_CATEGORIES.map(c =>
-        '<button class="segmented__btn' + (c.key === currentMain ? ' active' : '') + '" ' +
+        '<button class="cat-btn cat-btn-main' + (c.key === currentMain ? ' active' : '') + '" ' +
             'type="button" onclick="setMainCategory(\'' + c.key + '\')">' +
-            '<span>' + c.icon + '</span><span>' + c.label + '</span>' +
+            c.icon + ' ' + c.label +
         '</button>'
     ).join('');
 }
 
-/* ---------- ПОДКАТЕГОРИИ (чипсы) ---------- */
 function renderSubCats() {
     const box = document.getElementById('subCats');
     if (!box) return;
     const subs = SUB_CATEGORIES[currentMain] || [];
-    if (!subs.length) {
-        box.innerHTML = '';
-        box.style.display = 'none';
-        return;
-    }
-    box.style.display = 'flex';
+    if (!subs.length) { box.innerHTML = ''; return; }
     box.innerHTML = subs.map(s =>
-        '<button class="chip' + (s.key === currentSub ? ' active' : '') + '" ' +
+        '<button class="cat-btn cat-btn-sub' + (s.key === currentSub ? ' active' : '') + '" ' +
             'type="button" onclick="setSubCategory(\'' + s.key + '\')">' +
             s.label +
         '</button>'
@@ -346,9 +293,10 @@ function setSubCategory(key) {
     renderGrid();
 }
 
-/* ---------- ТОГГЛ НАЛИЧИЯ ---------- */
-function setCatalogStockFilter(onlyInstock) {
-    currentStock = onlyInstock ? 'instock' : 'all';
+function setCatalogStockFilter(filter, btn) {
+    currentStock = filter;
+    document.querySelectorAll('#stockFilter button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
     renderGrid();
 }
 
@@ -375,25 +323,14 @@ function renderGrid() {
     observeReveals();
 }
 
-/* ---------- URL-ПАРАМЕТРЫ: ?cat= и ?sub= ---------- */
+/* ---------- URL-ПАРАМЕТР ---------- */
 function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat');
-    const sub = params.get('sub');
-
     if (cat && MAIN_CATEGORIES.some(c => c.key === cat)) {
         currentMain = cat;
         currentSub = 'all';
     }
-    if (sub && SUB_CATEGORIES[currentMain]) {
-        const validSubs = SUB_CATEGORIES[currentMain].map(s => s.key);
-        if (validSubs.includes(sub)) {
-            currentSub = sub;
-        }
-    }
-    /* Синхронизируем тоггл */
-    const toggle = document.getElementById('stockToggle');
-    if (toggle) toggle.checked = (currentStock === 'instock');
 }
 
 /* ---------- СТАРТ ---------- */
