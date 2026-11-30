@@ -100,6 +100,7 @@
 <section style="padding-top:20px;padding-bottom:96px">
     <div class="container">
 
+        <!-- Промо-баннер из админки -->
         <div class="promo-banner" id="promoBanner" style="display:none">
             <div class="promo-banner__image" id="promoBannerImage"></div>
             <div class="promo-banner__content">
@@ -109,15 +110,19 @@
             </div>
         </div>
 
+        <!-- Основные категории -->
         <div class="cats" id="mainCats"></div>
 
+        <!-- Подкатегории -->
         <div class="cats cats-sub" id="subCats"></div>
 
+        <!-- Фильтр «Все / В наличии» -->
         <div class="catalog-stock-filter" id="stockFilter">
             <button type="button" data-filter="all" class="active" onclick="setCatalogStockFilter('all', this)">Все</button>
             <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
         </div>
 
+        <!-- Сетка товаров -->
         <div class="catalog" id="productList">
             <p class="catalog-empty">Загрузка…</p>
         </div>
@@ -174,6 +179,7 @@
     </div>
 </footer>
 
+<!-- ЗАЯВКА -->
 <div class="modal-bg" id="orderModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeOrder()" aria-label="Закрыть">×</button>
@@ -231,6 +237,7 @@ const SUB_CATEGORIES = {
     balls: []
 };
 
+/* ---------- ПРОМО ---------- */
 async function loadPromoBanner() {
     const banner = document.getElementById('promoBanner');
     if (!banner) return;
@@ -262,6 +269,7 @@ async function loadPromoBanner() {
     banner.style.display = 'grid';
 }
 
+/* ---------- ЗАГРУЗКА ---------- */
 async function loadProducts() {
     try {
         const data = await apiGet('/api/products');
@@ -274,6 +282,7 @@ async function loadProducts() {
     }
 }
 
+/* ---------- ЛАЙТБОКС ---------- */
 function openLightbox(index) {
     const p = window._currentRenderedItems && window._currentRenderedItems[index];
     if (!p) return;
@@ -311,9 +320,10 @@ function closeLightbox() {
     document.body.classList.remove('modal-open');
 }
 
+/* ---------- КАРТОЧКА ---------- */
 function productHTML(p, i, badge) {
     const media = p.image
-        ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;product-placeholder&quot;>🧶</div>\';"></div>'
+        ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.parentElement.innerHTML='<div class=&quot;product-placeholder&quot;>🧶</div>';"></div>'
         : '<div class="product-placeholder">🧶</div>';
 
     const desc = p.desc ? '<p>' + esc(p.desc) + '</p>' : '';
@@ -338,12 +348,13 @@ function productHTML(p, i, badge) {
     '</article>';
 }
 
+/* ---------- ТАБЫ ---------- */
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
     box.innerHTML = MAIN_CATEGORIES.map(c =>
         '<button class="cat-btn cat-btn-main' + (c.key === currentMain ? ' active' : '') + '" ' +
-            'type="button" onclick="setMainCategory(\'' + c.key + '\')">' +
+            'type="button" onclick="setMainCategory('' + c.key + '')">' +
             c.icon + ' ' + c.label +
         '</button>'
     ).join('');
@@ -356,7 +367,7 @@ function renderSubCats() {
     if (!subs.length) { box.innerHTML = ''; return; }
     box.innerHTML = subs.map(s =>
         '<button class="cat-btn cat-btn-sub' + (s.key === currentSub ? ' active' : '') + '" ' +
-            'type="button" onclick="setSubCategory(\'' + s.key + '\')">' +
+            'type="button" onclick="setSubCategory('' + s.key + '')">' +
             s.label +
         '</button>'
     ).join('');
@@ -383,6 +394,7 @@ function setCatalogStockFilter(filter, btn) {
     renderGrid();
 }
 
+/* ---------- СЕТКА ---------- */
 function renderGrid() {
     const box = document.getElementById('productList');
     if (!box) return;
@@ -411,6 +423,7 @@ function renderGrid() {
     observeReveals();
 }
 
+/* ---------- URL-ПАРАМЕТР ---------- */
 function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat');
@@ -420,6 +433,7 @@ function applyUrlParams() {
     }
 }
 
+/* ---------- СТАРТ ---------- */
 (async function initCatalog() {
     applyUrlParams();
     renderMainCats();
