@@ -55,7 +55,7 @@
 <section style="padding-top:20px;padding-bottom:96px">
     <div class="container">
 
-        <!-- Промо-баннер (из админки) -->
+        <!-- Промо-баннер из админки -->
         <div class="promo-banner" id="promoBanner" style="display:none">
             <div class="promo-banner__image" id="promoBannerImage"></div>
             <div class="promo-banner__content">
@@ -77,22 +77,9 @@
             <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
         </div>
 
-        <div class="catalog-layout" id="catalogLayout">
-
-            <div class="catalog-main">
-                <div class="catalog" id="productList">
-                    <p class="catalog-empty">Загрузка…</p>
-                </div>
-            </div>
-
-            <aside class="stock-sidebar" id="stockSidebar" style="display:none">
-                <div class="stock-title">
-                    <span>В наличии</span>
-                    <span class="stock-count" id="stockCount">0</span>
-                </div>
-                <div class="catalog" id="stockList"></div>
-            </aside>
-
+        <!-- Сетка товаров -->
+        <div class="catalog" id="productList">
+            <p class="catalog-empty">Загрузка…</p>
         </div>
 
         <div class="how-contact reveal" style="margin-top:56px">
@@ -147,7 +134,7 @@
     </div>
 </footer>
 
-<!-- МОДАЛКА ЗАЯВКИ -->
+<!-- ЗАЯВКА -->
 <div class="modal-bg" id="orderModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeOrder()" aria-label="Закрыть">×</button>
@@ -170,9 +157,6 @@
 
 <script src="app.js"></script>
 <script>
-/* =========================================================
-   СОСТОЯНИЕ КАТАЛОГА
-   ========================================================= */
 let allProducts = [];
 let currentMain = 'pinyaty';
 let currentSub  = 'all';
@@ -197,9 +181,7 @@ const SUB_CATEGORIES = {
     balls: []
 };
 
-/* =========================================================
-   ПРОМО-БАННЕР
-   ========================================================= */
+/* ---------- ПРОМО ---------- */
 async function loadPromoBanner() {
     const banner = document.getElementById('promoBanner');
     if (!banner) return;
@@ -231,9 +213,7 @@ async function loadPromoBanner() {
     banner.style.display = 'grid';
 }
 
-/* =========================================================
-   ЗАГРУЗКА ТОВАРОВ
-   ========================================================= */
+/* ---------- ЗАГРУЗКА ---------- */
 async function loadProducts() {
     try {
         const data = await apiGet('/api/products');
@@ -246,13 +226,10 @@ async function loadProducts() {
     }
 }
 
-/* =========================================================
-   КАРТОЧКА ТОВАРА
-   ========================================================= */
+/* ---------- КАРТОЧКА ---------- */
 function productHTML(p, i, badge) {
     const media = p.image
-        ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" ' +
-              'onerror="this.parentElement.innerHTML=\'<div class=&quot;product-placeholder&quot;>🧶</div>\';"></div>'
+        ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;product-placeholder&quot;>🧶</div>\';"></div>'
         : '<div class="product-placeholder">🧶</div>';
 
     const desc = p.desc ? '<p>' + esc(p.desc) + '</p>' : '';
@@ -270,17 +247,14 @@ function productHTML(p, i, badge) {
         badgeHTML +
         media +
         '<div class="product-info">' +
-            '<h3>' + esc(p.name) + '</h3>' +
-            desc +
+            '<h3>' + esc(p.name) + '</h3>' + desc +
             priceHTML +
             '<button class="btn btn-primary" type="button" data-product="' + esc(p.name) + '">Заказать</button>' +
         '</div>' +
     '</article>';
 }
 
-/* =========================================================
-   РЕНДЕР ТАБОВ
-   ========================================================= */
+/* ---------- ТАБЫ ---------- */
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
@@ -305,16 +279,12 @@ function renderSubCats() {
     ).join('');
 }
 
-/* =========================================================
-   ПЕРЕКЛЮЧАТЕЛИ
-   ========================================================= */
 function setMainCategory(key) {
     currentMain = key;
     currentSub = 'all';
     renderMainCats();
     renderSubCats();
     renderGrid();
-    renderSidebar();
 }
 
 function setSubCategory(key) {
@@ -330,9 +300,7 @@ function setCatalogStockFilter(filter, btn) {
     renderGrid();
 }
 
-/* =========================================================
-   ОСНОВНАЯ СЕТКА
-   ========================================================= */
+/* ---------- СЕТКА ---------- */
 function renderGrid() {
     const box = document.getElementById('productList');
     if (!box) return;
@@ -342,7 +310,6 @@ function renderGrid() {
     if (currentMain === 'pinyaty' && currentSub && currentSub !== 'all') {
         items = items.filter(p => (p.category_sub || 'other') === currentSub);
     }
-
     if (currentStock === 'instock') {
         items = items.filter(p => p.inStock);
     }
@@ -356,35 +323,7 @@ function renderGrid() {
     observeReveals();
 }
 
-/* =========================================================
-   САЙДБАР «В НАЛИЧИИ»
-   ========================================================= */
-function renderSidebar() {
-    const sidebar = document.getElementById('stockSidebar');
-    const layout = document.getElementById('catalogLayout');
-    const box = document.getElementById('stockList');
-    const counter = document.getElementById('stockCount');
-    if (!sidebar || !box) return;
-
-    const inStock = allProducts.filter(p => p.category_main === currentMain && p.inStock);
-
-    if (!inStock.length) {
-        sidebar.style.display = 'none';
-        if (layout) layout.classList.add('no-stock');
-        return;
-    }
-
-    sidebar.style.display = 'block';
-    if (layout) layout.classList.remove('no-stock');
-    if (counter) counter.textContent = inStock.length;
-
-    box.innerHTML = inStock.map((p, i) => productHTML(p, i, '')).join('');
-    observeReveals();
-}
-
-/* =========================================================
-   URL-ПАРАМЕТР ?cat=
-   ========================================================= */
+/* ---------- URL-ПАРАМЕТР ---------- */
 function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat');
@@ -394,21 +333,13 @@ function applyUrlParams() {
     }
 }
 
-/* =========================================================
-   СТАРТ
-   ========================================================= */
+/* ---------- СТАРТ ---------- */
 (async function initCatalog() {
     applyUrlParams();
     renderMainCats();
     renderSubCats();
-
-    await Promise.all([
-        loadPromoBanner(),
-        loadProducts()
-    ]);
-
+    await Promise.all([ loadPromoBanner(), loadProducts() ]);
     renderGrid();
-    renderSidebar();
 })();
 </script>
 <script src="mobile-app.js" defer></script>
