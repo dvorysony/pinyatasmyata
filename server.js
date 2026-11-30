@@ -11,7 +11,6 @@ const SUPABASE_KEY = process.env.SUPABASE_KEY;
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TG_CHAT  = process.env.TELEGRAM_CHAT_ID;
 
-/* Список прокси: сначала из переменной, потом вшитый Cloudflare Worker, потом прямое подключение */
 const TG_PROXY_CANDIDATES = [
     process.env.TELEGRAM_PROXY_URL,
     'https://telegram-proxy.dvoryankinas.workers.dev',
@@ -64,6 +63,7 @@ async function dbList() {
         name: p.name,
         desc: p.descr || '',
         price: p.price,
+        old_price: p.old_price || '',
         image: p.image || '',
         button: p.button || 'Написать',
         category: p.category || 'other',
@@ -116,74 +116,39 @@ async function dbYarnColors() {
 }
 
 async function sendToTelegram(text) {
-    if (!TG_TOKEN || !TG_CHAT) {
-        console.log('Telegram: пропущено — нет TG_TOKEN или TG_CHAT');
-        return;
-    }
-
-    const payload = JSON.stringify({
-        chat_id: TG_CHAT,
-        text,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true
-    });
-
-    /* Пробуем каждый прокси по очереди, пока не сработает */
+    if (!TG_TOKEN || !TG_CHAT) { console.log('Telegram: пропущено'); return; }
+    const payload = JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true });
     for (let i = 0; i < TG_PROXY_CANDIDATES.length; i++) {
         const proxy = TG_PROXY_CANDIDATES[i];
         const url = proxy + '/bot' + TG_TOKEN + '/sendMessage';
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
-
         try {
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: payload,
-                signal: controller.signal
-            });
-
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, signal: controller.signal });
             const data = await res.json();
-
-            if (data.ok) {
-                console.log('Telegram: отправлено через ' + proxy);
-                clearTimeout(timer);
-                return;
-            }
-
+            if (data.ok) { console.log('Telegram: отправлено через ' + proxy); clearTimeout(timer); return; }
             console.error('Telegram API (' + proxy + '): ' + data.description);
-
         } catch (e) {
             console.error('Telegram (' + proxy + '): ' + (e.name === 'AbortError' ? 'таймаут' : e.message));
-        } finally {
-            clearTimeout(timer);
-        }
+        } finally { clearTimeout(timer); }
     }
-
     console.error('Telegram: ВСЕ прокси не сработали');
 }
 
 function escHtml(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
-
 function parseCookies(req) {
     const h = req.headers.cookie || '';
     const out = {};
-    h.split(';').forEach(p => {
-        const i = p.indexOf('=');
-        if (i > -1) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim());
-    });
+    h.split(';').forEach(p => { const i = p.indexOf('='); if (i > -1) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
     return out;
 }
 function isAuthed(req) { return verifyToken(parseCookies(req).session); }
 function readBody(req) {
     return new Promise((resolve, reject) => {
         let data = '';
-        req.on('data', c => {
-            data += c;
-            if (data.length > 30 * 1024 * 1024) { reject(new Error('big')); req.destroy(); }
-        });
+        req.on('data', c => { data += c; if (data.length > 30 * 1024 * 1024) { reject(new Error('big')); req.destroy(); } });
         req.on('end', () => resolve(data));
         req.on('error', reject);
     });
@@ -206,15 +171,25 @@ const server = http.createServer(async (req, res) => {
 
     /* ТОВАРЫ */
     if (pathname === '/api/products' && req.method === 'GET') return send(res, 200, await dbList());
+
+    /* ПРОМО (публичный GET) */
+    if (pathname === '/api/promo' && req.method === 'GET') {
+        const all = await dbList();
+        const promo = all.find(p => p.category_main === '_promo' && p.inStock);
+        return send(res, 200, promo || null);
+    }
+
     if (pathname === '/api/products' && req.method === 'POST') {
         if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
         try {
             const body = JSON.parse(await readBody(req));
-            if (!body.name || !body.price) return send(res, 400, { error: 'Нужны name и price' });
+            const isPromo = body.category_main === '_promo';
+            if (!body.name || (!isPromo && !body.price)) return send(res, 400, { error: 'Нужны name и price' });
             const item = {
                 name: String(body.name).slice(0, 200),
                 descr: String(body.desc || '').slice(0, 1000),
-                price: String(body.price).slice(0, 100),
+                price: String(body.price || '').slice(0, 100),
+                old_price: String(body.old_price || '').slice(0, 100),
                 image: body.image || '',
                 button: 'Написать',
                 category: String(body.category_sub || body.category || 'other').slice(0, 30),
@@ -223,7 +198,10 @@ const server = http.createServer(async (req, res) => {
                 in_stock: !!body.in_stock
             };
             const { data, error } = await supabase.from('products').insert(item).select().single();
-            if (error) return send(res, 500, { error: error.message });
+            if (error) {
+                if (/old_price/.test(error.message)) return send(res, 500, { error: 'В БД нет колонки old_price. Выполните: ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price text DEFAULT \'\';' });
+                return send(res, 500, { error: error.message });
+            }
             return send(res, 200, data);
         } catch (e) { return send(res, 400, { error: 'Bad request' }); }
     }
@@ -241,14 +219,19 @@ const server = http.createServer(async (req, res) => {
             const body = JSON.parse(await readBody(req));
             const update = {};
             if (body.price !== undefined) update.price = String(body.price);
+            if (body.old_price !== undefined) update.old_price = String(body.old_price);
             if (body.name !== undefined) update.name = String(body.name);
             if (body.desc !== undefined) update.descr = String(body.desc);
+            if (body.image !== undefined) update.image = String(body.image);
             if (body.category_main !== undefined) update.category_main = String(body.category_main).slice(0, 30);
             if (body.category_sub !== undefined) update.category_sub = String(body.category_sub).slice(0, 30);
             if (body.category !== undefined) update.category = String(body.category).slice(0, 30);
             if (body.in_stock !== undefined) update.in_stock = !!body.in_stock;
             const { error } = await supabase.from('products').update(update).eq('id', itemMatch[1]);
-            if (error) return send(res, 500, { error: error.message });
+            if (error) {
+                if (/old_price/.test(error.message)) return send(res, 500, { error: 'В БД нет колонки old_price. Выполните миграцию.' });
+                return send(res, 500, { error: error.message });
+            }
             return send(res, 200, { ok: true });
         } catch (e) { return send(res, 400, { error: 'Bad request' }); }
     }
@@ -263,10 +246,8 @@ const server = http.createServer(async (req, res) => {
             const order_date = String(body.date || '').trim().slice(0, 100);
             const comment = String(body.comment || '').trim().slice(0, 2000);
             if (!name || !phone) return send(res, 400, { error: 'Укажите имя и телефон' });
-
             const { error } = await supabase.from('orders').insert({ name, phone, product, order_date, comment });
             if (error) return send(res, 500, { error: error.message });
-
             const txt = '🎉 <b>Новая заявка</b>\n\n👤 ' + escHtml(name) + '\n📞 ' + escHtml(phone) +
                 (product ? '\n🎁 ' + escHtml(product) : '') +
                 (order_date ? '\n📅 ' + escHtml(order_date) : '') +
@@ -302,7 +283,6 @@ const server = http.createServer(async (req, res) => {
             const rating = Math.max(1, Math.min(5, parseInt(body.rating || 5, 10)));
             const source = String(body.source || 'site').slice(0, 20);
             if (!name || !text) return send(res, 400, { error: 'Укажите имя и текст' });
-            /* ✅ Отзыв публикуется сразу */
             const { error } = await supabase.from('reviews').insert({ name, text, photo, rating, source, status: 'approved' });
             if (error) return send(res, 500, { error: error.message });
             const t = '⭐ <b>Новый отзыв</b>\n\n👤 ' + escHtml(name) + '\n⭐ ' + rating + '/5\n💬 ' + escHtml(text.slice(0, 300));
