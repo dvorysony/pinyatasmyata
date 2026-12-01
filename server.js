@@ -40,8 +40,8 @@ async function uploadBase64Image(dataUrl) {
     try {
         const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
         if (!match) return dataUrl;
-        const mimeExt = match[1];
-        const base64Body = match[2];
+        const mimeExt = match;
+        const base64Body = match;
         const ext = mimeExt === 'jpeg' ? 'jpg' : mimeExt;
         const buffer = Buffer.from(base64Body, 'base64');
         const fileName = 'products/' + Date.now() + '-' + crypto.randomBytes(4).toString('hex') + '.' + ext;
@@ -162,7 +162,6 @@ function renderSSRCatalog(products, catParam) {
         '</article>';
     }).join('');
 }
-
 async function dbOrders() {
     const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
     if (error) return [];
@@ -329,7 +328,6 @@ const server = http.createServer(async (req, res) => {
             return send(res, 200, { ok: true });
         } catch (e) { return send(res, 400, { error: 'Bad request' }); }
     }
-
     /* ЗАЯВКИ */
     if (pathname === '/api/order' && req.method === 'POST') {
         try {
@@ -357,7 +355,7 @@ const server = http.createServer(async (req, res) => {
     const orderMatch = pathname.match(/^\/api\/orders\/([^\/]+)$/);
     if (orderMatch && req.method === 'DELETE') {
         if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
-        const { error } = await supabase.from('orders').delete().eq('id', orderMatch);
+        const { error } = await supabase.from('orders').delete().eq('id', orderMatch[1]);
         if (error) return send(res, 500, { error: error.message });
         return send(res, 200, { ok: true });
     }
@@ -472,11 +470,14 @@ const server = http.createServer(async (req, res) => {
 
                 const ssrHtml = renderSSRCatalog(catalogProducts, catParam);
                 const safeJson = JSON.stringify({ products: catalogProducts, promo })
-                    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+                    .replace(/</g, '\\u003c')
+                    .replace(/>/g, '\\u003e')
+                    .replace(/\u2028/g, '\\u2028')
+                    .replace(/\u2029/g, '\\u2029');
 
                 html = html
                     .replace('<p class="catalog-empty">Загрузка…</p>', ssrHtml)
-                    .replace('</head>', '<script>window.__INITIAL_DATA__ = ' + safeJson + ';</script>\n</head>');
+                    .replace('</head>', '<script id="initialData" type="application/json">' + safeJson + '</script>\n</head>');
             } catch (e) {
                 console.error('SSR catalog error:', e.message);
             }
@@ -494,20 +495,18 @@ const server = http.createServer(async (req, res) => {
         if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
         const ext = path.extname(filePath).toLowerCase();
         const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
-        if (['.css', '.js', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
-            headers['Cache-Control'] = 'public, max-age=86400';
-        }
-        res.writeHead(200, headers);
-        res.end(data);
-    });
+        if (['.css', '.js', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {headers['Cache-Control'] = 'public, max-age=86400';
+}
+res.writeHead(200, headers);
+res.end(data);
 });
-
+});
 server.listen(PORT, async () => {
-    console.log('');
-    console.log('  Сервер:  http://localhost:' + PORT);
-    console.log('  Supabase: ' + (SUPABASE_URL ? 'ok' : 'НЕТ'));
-    console.log('  Telegram: ' + (TG_TOKEN ? 'ok' : 'НЕТ'));
-    console.log('  TG прокси: ' + TG_PROXY_CANDIDATES.join(' → '));
-    console.log('');
-    await seedIfEmpty();
+console.log('');
+console.log('  Сервер:  http://localhost:' + PORT);
+console.log('  Supabase: ' + (SUPABASE_URL ? 'ok' : 'НЕТ'));
+console.log('  Telegram: ' + (TG_TOKEN ? 'ok' : 'НЕТ'));
+console.log('  TG прокси: ' + TG_PROXY_CANDIDATES.join(' → '));
+console.log('');
+await seedIfEmpty();
 });
