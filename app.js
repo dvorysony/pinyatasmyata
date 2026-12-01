@@ -57,7 +57,7 @@ window.parsePrice = parsePrice;
 
 /* ---------- СЖАТИЕ ФОТО ---------- */
 function compressImage(file, maxSide, quality) {
-    maxSide = maxSide || 880; quality = quality || 0.75;
+    maxSide = maxSide || 800; quality = quality || 0.70;
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('read'));
@@ -238,6 +238,7 @@ async function submitReview() {
         await apiSend('POST', '/api/reviews', {
             name, text, rating: reviewRating, photo: reviewPhotoData, source: 'site'
         });
+        /* ✅ Отзыв опубликован сразу */
         statusEl.textContent = 'Спасибо! Ваш отзыв опубликован.';
         statusEl.className = 'form-status ok';
         document.getElementById('reviewName').value = '';
