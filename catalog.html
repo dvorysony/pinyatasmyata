@@ -226,7 +226,7 @@
     transform: translateX(11px);
 }
 
-/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ И ЕДИНЫЙ РАЗМЕР КАРТОЧЕК ===== */
 @media (max-width: 900px) {
     .page-hero { padding: 18px 0 12px !important; }
     .page-hero h1 { font-size: 24px !important; margin-bottom: 6px !important; }
@@ -245,47 +245,81 @@
         padding: 10px 12px !important;
         gap: 3px !important;
     }
-    .promo-banner__title {
-        font-size: 14px !important;
-    }
-    .promo-banner__text {
-        font-size: 11.5px !important;
-        -webkit-line-clamp: 3;
-    }
-    .promo-banner__price {
-        font-size: 13.5px !important;
-    }
+    .promo-banner__title { font-size: 14px !important; }
+    .promo-banner__text { font-size: 11.5px !important; -webkit-line-clamp: 3; }
+    .promo-banner__price { font-size: 13.5px !important; }
 
-    .catalog {
+    body .catalog {
         grid-template-columns: repeat(3, 1fr) !important;
         gap: 6px !important;
+        align-items: stretch !important;
     }
-    .product {
+    body .catalog .product {
         border-radius: 12px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
     }
-    .product-img-wrap { aspect-ratio: 1 / 1 !important; }
-    .product-info { padding: 8px 6px 10px !important; }
-    .product h3 { 
+    body .catalog .product-img-wrap { aspect-ratio: 1 / 1 !important; }
+    body .catalog .product-info {
+        padding: 8px 6px 8px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+    }
+    /* Фиксируем высоту заголовка строго в 2 строки, чтобы все карточки были ровными */
+    body .catalog .product h3 { 
         font-size: 10.5px !important; 
         line-height: 1.2 !important; 
+        height: 2.4em !important;
+        min-height: 2.4em !important;
         margin-bottom: 4px !important;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
     }
-    .product p { display: none !important; }
-    .product .price { 
+    body .catalog .product p { display: none !important; }
+
+    /* Блок цены прижат к низу, скидка компактно над зачёркнутой ценой */
+    body .catalog .product .price { 
         font-size: 11px !important; 
-        margin: 4px 0 8px !important; 
-        padding-top: 0 !important;
+        margin: auto 0 6px !important; 
+        padding-top: 11px !important;
+        min-height: 25px !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        position: relative !important;
     }
-    .product .btn { 
+    body .catalog .price__old {
+        font-size: 9.5px !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+    body .catalog .price__current {
+        font-size: 11px !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+    body .catalog .price__badge {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        padding: 1px 4px !important;
+        font-size: 7.5px !important;
+        line-height: 1.1 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+    }
+    body .catalog .product .btn { 
         padding: 6px 2px !important; 
         font-size: 9px !important; 
         border-radius: 6px !important;
+        margin-top: 0 !important;
     }
-    .product-badge {
+    body .catalog .product-badge {
         font-size: 7px !important;
         padding: 2px 5px !important;
         top: 4px !important;
@@ -293,6 +327,7 @@
     }
 }
 </style>
+
 </head>
 <body>
 
@@ -683,20 +718,22 @@ function applyUrlParams() {
         currentSub = 'all';
     }
 }
-
 /* ---------- СТАРТ ---------- */
 (async function initCatalog() {
-    applyUrlParams();
-    renderMainCats();
-    renderSubCats();
-    await Promise.all([ loadPromoBanner(), loadProducts() ]);
-    if (window.__INITIAL_DATA__) {
-        window._currentRenderedItems = allProducts.filter(p => p.category_main === currentMain);
-    } else {
-        renderGrid();
+    try {
+        applyUrlParams();
+        renderMainCats();
+        renderSubCats();
+    } catch (e) { console.error(e); }
+
+    try {
+        await Promise.all([ loadPromoBanner(), loadProducts() ]);
+        if (window.__INITIAL_DATA__) {
+            window._currentRenderedItems = allProducts.filter(p => p.category_main === currentMain);
+        } else {
+            renderGrid();
+        }
+    } catch (e) {
+        console.error(e);
     }
 })();
-</script>
-<script src="mobile-app.js" defer></script>
-</body>
-</html>
