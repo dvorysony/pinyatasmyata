@@ -15,6 +15,33 @@
 <link rel="stylesheet" href="mobile-app.css">
 
 <style>
+/* --- Оптимизация рендеринга браузера --- */
+.catalog .product {
+    content-visibility: auto;
+    contain-intrinsic-size: 380px; /* Примерная высота карточки, чтобы страница не прыгала */
+}
+
+/* --- Стили для скелетонов загрузки --- */
+.skeleton-card {
+    background: #fff;
+    border-radius: 26px;
+    border: 1px solid rgba(166,141,130,.18);
+    overflow: hidden;
+    height: 380px;
+    position: relative;
+}
+.skeleton-img { height: 60%; background: #f0e9e4; }
+.skeleton-text {
+    height: 20px; margin: 20px 25px; background: #f0e9e4; border-radius: 4px; width: 60%;
+}
+.skeleton-text.short { width: 40%; margin-top: 10px; }
+.skeleton-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: translateX(-100%); animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
 @media (max-width: 900px) {
     .page-hero { padding: 30px 0 20px !important; }
     .page-hero h1 { font-size: 28px !important; margin-bottom: 10px !important; }
@@ -56,6 +83,10 @@
         top: 4px !important;
         right: 4px !important;
     }
+
+    /* Адаптив для скелетонов */
+    .skeleton-card { height: 200px; border-radius: 12px; }
+    .skeleton-text { margin: 10px; height: 12px; }
 }
 </style>
 </head>
@@ -93,7 +124,7 @@
     <div class="container">
         <div class="section-eyebrow">Каталог</div>
         <h1>Пиньяты <span class="accent">ручной работы</span></h1>
-        <p> Все изделия делаем сами — по вашей идее.</p>
+        <p>Все изделия делаем сами — по вашей идее.</p>
     </div>
 </section>
 
@@ -124,7 +155,10 @@
 
         <!-- Сетка товаров -->
         <div class="catalog" id="productList">
-            <p class="catalog-empty">Загрузка…</p>
+            <!-- Скелетоны загрузки -->
+            <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
         </div>
 
         <div class="how-contact reveal" style="margin-top:56px">
@@ -258,7 +292,7 @@ async function loadPromoBanner() {
 
     const imgWrap = document.getElementById('promoBannerImage');
     if (promo.image) {
-        imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="" loading="lazy">`;
+        imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="" loading="lazy" decoding="async">`;
         imgWrap.style.display = 'block';
         banner.classList.remove('promo-banner--no-image');
     } else {
@@ -329,7 +363,7 @@ function handleImgError(img) {
 /* ---------- КАРТОЧКА ---------- */
 function productHTML(p, i, badge) {
     const media = p.image
-        ? `<div class="product-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="handleImgError(this)"></div>`
+        ? `<div class="product-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="handleImgError(this)"></div>`
         : `<div class="product-placeholder">🧶</div>`;
 
     const desc = p.desc ? `<p>${esc(p.desc)}</p>` : '';
