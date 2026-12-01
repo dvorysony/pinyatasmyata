@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Пиньяты на заказ в Красноярске — ручная работа | Пиньята Смята</title>
 <meta name="description" content="Заказать пиньяту в Красноярске. Авторские пиньяты, шары и 3D-фигуры ручной работы. Доставка и самовывоз Академгородок.">
@@ -1217,48 +1217,15 @@ async function submitManualReview() {
     } finally { btn.disabled = false; btn.textContent = 'Опубликовать'; }
 }
 
-/* =========================================================
-   BIND PHOTO INPUT (С загрузкой в Supabase)
-   ========================================================= */
 function bindPhotoInput(inputId, previewId, imgId, setter) {
-    const input = document.getElementById(inputId); 
-    if (!input) return;
-    
-    input.addEventListener('change', async function (e) {
-        const file = e.target.files[0]; 
-        if (!file) return;
-        
-        const imgEl = document.getElementById(imgId);
-        const prevEl = document.getElementById(previewId);
-        
-        // Показываем превью сразу (до загрузки)
-        const objectUrl = URL.createObjectURL(file);
-        imgEl.src = objectUrl;
-        prevEl.style.display = 'block';
-        
-        // Опционально: можно добавить текст "Загрузка..." 
-        const originalParentHTML = prevEl.innerHTML;
-        
-        try {
-            // 1. Сжимаем фото
-            const compressedFile = await compressImageToFile(file, 880, 0.75);
-            
-            // 2. Загружаем в Supabase
-            const imageUrl = await uploadImageToSupabase(compressedFile);
-            
-            // 3. Сохраняем ссылку в переменную
-            setter(imageUrl);
-            
-            // 4. Обновляем превью на ссылку с сервера
-            imgEl.src = imageUrl;
-            
-        } catch (err) {
-            console.error(err);
-            alert('Ошибка загрузки: ' + err.message);
-            prevEl.style.display = 'none';
-            setter(''); // Сбрасываем
-            input.value = ''; // Очищаем input
-        }
+    const input = document.getElementById(inputId); if (!input) return;
+    input.addEventListener('change', function (e) {
+        const file = e.target.files[0]; if (!file) return;
+        compressImage(file).then(dataUrl => {
+            setter(dataUrl);
+            document.getElementById(imgId).src = dataUrl;
+            document.getElementById(previewId).style.display = 'block';
+        }).catch(() => alert('Не удалось обработать фото'));
     });
 }
 
