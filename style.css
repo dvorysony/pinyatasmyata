@@ -1915,3 +1915,72 @@ body {
     .promo-admin__icon { width: 48px; height: 48px; font-size: 24px; border-radius: 14px; }
     .promo-admin__title { font-size: 18px; }
 }
+/* =========================================================
+   УНИФИКАЦИЯ КАРТОЧЕК ТОВАРОВ — все одного размера
+   ========================================================= */
+
+/* Все ряды сетки одинаковой высоты */
+.catalog {
+    grid-auto-rows: 1fr;
+}
+
+/* Карточка заполняет всю ячейку сетки */
+.product {
+    height: 100%;
+}
+
+/* Внутренний блок — колонка на всю высоту карточки */
+.product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Заголовок — максимум 2 строки, фиксированная высота */
+.product h3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.15em;
+    line-height: 1.08;
+}
+
+/* Описание — максимум 3 строки, фиксированная высота */
+.product p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 5em;               /* 3 строки × 1.65 */
+    line-height: 1.65;
+}
+
+/* Цена и кнопка всегда прижаты к низу */
+.product .price {
+    margin: auto 0 16px;
+    padding-top: 10px;
+}
+
+/* =========================================================
+   То же самое для компактного сайдбара «В наличии»
+   ========================================================= */
+.stock-sidebar .catalog {
+    grid-auto-rows: auto;
+}
+
+.stock-sidebar .product {
+    height: 100%;
+}
+
+.stock-sidebar .product h3 {
+    -webkit-line-clamp: 2;
+    min-height: 2.7em;             /* 2 строки × 1.35 */
+    line-height: 1.35;
+}
+
+.stock-sidebar .product p {
+    -webkit-line-clamp: 2;
+    min-height: 2.9em;             /* 2 строки × 1.45 */
+    line-height: 1.45;
+}
