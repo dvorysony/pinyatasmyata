@@ -13,14 +13,53 @@ const TG_CHAT  = process.env.TELEGRAM_CHAT_ID;
 
 const TG_PROXY_CANDIDATES = [
     process.env.TELEGRAM_PROXY_URL,
-    'https://telegram-proxy.dvoryankinas.workers.dev',
-    'https://api.telegram.org'
+    'https://workers.dev',
+    'https://telegram.org'
 ].filter(Boolean);
 
 if (!SUPABASE_URL || !SUPABASE_KEY) console.error('ОШИБКА: не заданы SUPABASE_URL или SUPABASE_KEY');
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const ROOT = __dirname;
+
+/* ---------- КЭШ В ПАМЯТИ ДЛЯ МГНОВЕННОЙ ОТДАЧИ ---------- */
+let productsCache = null;
+let productsCacheTime = 0;
+const CACHE_TTL = 1000 * 60 * 10;
+
+function invalidateProductsCache() {
+    productsCache = null;
+    productsCacheTime = 0;
+}
+
+/* ---------- ВЫГРУЗКА BASE64 В SUPABASE STORAGE ---------- */
+async function uploadBase64Image(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+        return dataUrl;
+    }
+    try {
+        const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+        if (!match) return dataUrl;
+        const mimeExt = match[1];
+        const base64Body = match[2];
+        const ext = mimeExt === 'jpeg' ? 'jpg' : mimeExt;
+        const buffer = Buffer.from(base64Body, 'base64');
+        const fileName = 'products/' + Date.now() + '-' + crypto.randomBytes(4).toString('hex') + '.' + ext;
+
+        const { error } = await supabase.storage
+            .from('images')
+            .upload(fileName, buffer, { contentType: 'image/' + mimeExt, upsert: false });
+
+        if (error) {
+            console.warn('Storage upload fallback to base64:', error.message);
+            return dataUrl;
+        }
+        const { data } = supabase.storage.from('images').getPublicUrl(fileName);
+        return (data && data.publicUrl) ? data.publicUrl : dataUrl;
+    } catch (e) {
+        return dataUrl;
+    }
+}
 
 function makeToken() {
     const payload = 'admin|' + (Date.now() + 1000 * 60 * 60 * 24 * 7);
@@ -56,9 +95,12 @@ async function seedIfEmpty() {
 }
 
 async function dbList() {
+    if (productsCache && (Date.now() - productsCacheTime < CACHE_TTL)) {
+        return productsCache;
+    }
     const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
     if (error) return [];
-    return data.map(p => ({
+    const list = data.map(p => ({
         id: String(p.id),
         name: p.name,
         desc: p.descr || '',
@@ -71,6 +113,54 @@ async function dbList() {
         category_sub: p.category_sub || p.category || 'other',
         inStock: !!p.in_stock
     }));
+    productsCache = list;
+    productsCacheTime = Date.now();
+    return list;
+}
+
+/* ---------- SSR ГЕНЕРАЦИЯ КАТАЛОГА ДЛЯ SEO И СКОРОСТИ ---------- */
+function escAttr(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function renderSSRPrice(price, oldPrice) {
+    const cur = '<span class="price__current">' + escAttr(price || 'по запросу') + '</span>';
+    if (!oldPrice) return '<div class="price">' + cur + '</div>';
+    const newNum = parseInt(String(price || '').replace(/\D/g, ''), 10) || 0;
+    const oldNum = parseInt(String(oldPrice || '').replace(/\D/g, ''), 10) || 0;
+    if (!newNum || !oldNum || newNum >= oldNum) return '<div class="price">' + cur + '</div>';
+    const percent = Math.round((1 - newNum / oldNum) * 100);
+    return '<div class="price price--discount"><span class="price__old">' + escAttr(oldPrice) + '</span>' + cur + '<span class="price__badge">−' + percent + '%</span></div>';
+}
+
+function renderSSRCatalog(products, catParam) {
+    const initialCat = (catParam === 'balls') ? 'balls' : 'pinyaty';
+    const items = products.filter(p => p.category_main === initialCat);
+    if (!items.length) {
+        return '<p class="catalog-empty" style="grid-column:1/-1">Здесь пока нет товаров. Заходите позже — мы готовим новые работы.</p>';
+    }
+    return items.map((p, i) => {
+        const loadingAttr = i < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
+        const media = p.image
+            ? '<div class="product-img-wrap"><img src="' + escAttr(p.image) + '" alt="' + escAttr(p.name) + '" ' + loadingAttr + ' decoding="async" onerror="handleImgError(this)"></div>'
+            : '<div class="product-placeholder">🧶</div>';
+        const desc = p.desc ? '<p>' + escAttr(p.desc) + '</p>' : '';
+        const badgeHTML = p.inStock
+            ? '<div class="product-badge" style="position:absolute;top:14px;right:14px;background:linear-gradient(135deg,#4f7544,#3d5c35);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;box-shadow:0 6px 14px rgba(79,117,68,.35);z-index:5;">В наличии</div>'
+            : '';
+        const priceHTML = renderSSRPrice(p.price, p.old_price);
+        return '<article class="product reveal visible" style="position:relative;cursor:pointer;" onclick="openLightbox(' + i + ')">' +
+            badgeHTML +
+            media +
+            '<div class="product-info">' +
+                '<h3>' + escAttr(p.name) + '</h3>' + desc +
+                priceHTML +
+                '<button class="btn btn-primary" type="button" data-product="' + escAttr(p.name) + '" onclick="event.stopPropagation()">Заказать</button>' +
+            '</div>' +
+        '</article>';
+    }).join('');
 }
 
 async function dbOrders() {
@@ -185,12 +275,13 @@ const server = http.createServer(async (req, res) => {
             const body = JSON.parse(await readBody(req));
             const isPromo = body.category_main === '_promo';
             if (!body.name || (!isPromo && !body.price)) return send(res, 400, { error: 'Нужны name и price' });
+            const imageUrl = await uploadBase64Image(body.image || '');
             const item = {
                 name: String(body.name).slice(0, 200),
                 descr: String(body.desc || '').slice(0, 1000),
                 price: String(body.price || '').slice(0, 100),
                 old_price: String(body.old_price || '').slice(0, 100),
-                image: body.image || '',
+                image: imageUrl,
                 button: 'Написать',
                 category: String(body.category_sub || body.category || 'other').slice(0, 30),
                 category_main: String(body.category_main || 'pinyaty').slice(0, 30),
@@ -202,6 +293,7 @@ const server = http.createServer(async (req, res) => {
                 if (/old_price/.test(error.message)) return send(res, 500, { error: 'В БД нет колонки old_price. Выполните: ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price text DEFAULT \'\';' });
                 return send(res, 500, { error: error.message });
             }
+            invalidateProductsCache();
             return send(res, 200, data);
         } catch (e) { return send(res, 400, { error: 'Bad request' }); }
     }
@@ -209,8 +301,9 @@ const server = http.createServer(async (req, res) => {
     const itemMatch = pathname.match(/^\/api\/products\/([^\/]+)$/);
     if (itemMatch && req.method === 'DELETE') {
         if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
-        const { error } = await supabase.from('products').delete().eq('id', itemMatch[1]);
+        const { error } = await supabase.from('products').delete().eq('id', itemMatch);
         if (error) return send(res, 500, { error: error.message });
+        invalidateProductsCache();
         return send(res, 200, { ok: true });
     }
     if (itemMatch && req.method === 'PUT') {
@@ -222,16 +315,17 @@ const server = http.createServer(async (req, res) => {
             if (body.old_price !== undefined) update.old_price = String(body.old_price);
             if (body.name !== undefined) update.name = String(body.name);
             if (body.desc !== undefined) update.descr = String(body.desc);
-            if (body.image !== undefined) update.image = String(body.image);
+            if (body.image !== undefined) update.image = await uploadBase64Image(String(body.image));
             if (body.category_main !== undefined) update.category_main = String(body.category_main).slice(0, 30);
             if (body.category_sub !== undefined) update.category_sub = String(body.category_sub).slice(0, 30);
             if (body.category !== undefined) update.category = String(body.category).slice(0, 30);
             if (body.in_stock !== undefined) update.in_stock = !!body.in_stock;
-            const { error } = await supabase.from('products').update(update).eq('id', itemMatch[1]);
+            const { error } = await supabase.from('products').update(update).eq('id', itemMatch);
             if (error) {
                 if (/old_price/.test(error.message)) return send(res, 500, { error: 'В БД нет колонки old_price. Выполните миграцию.' });
                 return send(res, 500, { error: error.message });
             }
+            invalidateProductsCache();
             return send(res, 200, { ok: true });
         } catch (e) { return send(res, 400, { error: 'Bad request' }); }
     }
@@ -263,7 +357,7 @@ const server = http.createServer(async (req, res) => {
     const orderMatch = pathname.match(/^\/api\/orders\/([^\/]+)$/);
     if (orderMatch && req.method === 'DELETE') {
         if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
-        const { error } = await supabase.from('orders').delete().eq('id', orderMatch[1]);
+        const { error } = await supabase.from('orders').delete().eq('id', orderMatch);
         if (error) return send(res, 500, { error: error.message });
         return send(res, 200, { ok: true });
     }
@@ -366,6 +460,32 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { ok: true });
     }
 
+    /* SSR ДЛЯ КАТАЛОГА (ЯНДЕКС + GOOGLE + МГНОВЕННАЯ ЗАГРУЗКА) */
+    if (pathname === '/catalog.html' && req.method === 'GET') {
+        fs.readFile(path.join(ROOT, 'catalog.html'), 'utf8', async (err, html) => {
+            if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
+            try {
+                const all = await dbList();
+                const promo = all.find(p => p.category_main === '_promo' && p.inStock) || null;
+                const catalogProducts = all.filter(p => p.category_main === 'pinyaty' || p.category_main === 'balls');
+                const catParam = url.searchParams.get('cat');
+
+                const ssrHtml = renderSSRCatalog(catalogProducts, catParam);
+                const safeJson = JSON.stringify({ products: catalogProducts, promo })
+                    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+
+                html = html
+                    .replace('<p class="catalog-empty">Загрузка…</p>', ssrHtml)
+                    .replace('</head>', '<script>window.__INITIAL_DATA__ = ' + safeJson + ';</script>\n</head>');
+            } catch (e) {
+                console.error('SSR catalog error:', e.message);
+            }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(html);
+        });
+        return;
+    }
+
     /* СТАТИКА */
     let filePath = pathname === '/' ? '/index.html' : pathname;
     filePath = path.join(ROOT, filePath);
@@ -373,7 +493,11 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(filePath, (err, data) => {
         if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
         const ext = path.extname(filePath).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+        const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
+        if (['.css', '.js', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+            headers['Cache-Control'] = 'public, max-age=86400';
+        }
+        res.writeHead(200, headers);
         res.end(data);
     });
 });
