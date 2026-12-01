@@ -487,7 +487,15 @@
 
 <script src="app.js"></script>
 <script>
+    try {
+    const rawData = document.getElementById('initialData');
+    if (rawData) window.__INITIAL_DATA__ = JSON.parse(rawData.textContent);
+} catch (e) {
+    window.__INITIAL_DATA__ = null;
+}
+
 let allProducts = [];
+    
 let currentMain = 'pinyaty';
 let currentSub  = 'all';
 let onlyInStock = false;
