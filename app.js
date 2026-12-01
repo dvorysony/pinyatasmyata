@@ -4,6 +4,38 @@
 
 const PHONE = "79095415959";
 window.PHONE = PHONE;
+/* ---------- SUPABASE НАСТРОЙКИ ---------- */
+// ВАЖНО: Замените эти два значения на ваши реальные данные из Supabase!
+// Их можно найти в Supabase: Project Settings -> API
+const SUPABASE_URL = 'https://ваш-проект.supabase.co'; 
+const SUPABASE_ANON_KEY = 'ваш-длинный-anon-ключ';
+
+// Инициализируем клиент
+const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+// Функция загрузки файла в папку images
+async function uploadImageToSupabase(file) {
+    if (!supabase) throw new Error('Supabase не подключен');
+    
+    // Генерируем уникальное имя файла
+    const fileExt = file.name.split('.').pop() || 'jpg';
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+    // Загружаем
+    const { data, error } = await supabase.storage
+        .from('images')
+        .upload(fileName, file);
+
+    if (error) throw error;
+
+    // Получаем публичную ссылку
+    const { data: { publicUrl } } = supabase.storage
+        .from('images')
+        .getPublicUrl(fileName);
+
+    return publicUrl;
+}
+
 
 /* ---------- ESC ---------- */
 function esc(s) {
@@ -55,9 +87,9 @@ function parsePrice(s) {
 window.formatPrice = formatPrice;
 window.parsePrice = parsePrice;
 
-/* ---------- СЖАТИЕ ФОТО ---------- */
-function compressImage(file, maxSide, quality) {
-    maxSide = maxSide || 880; quality = quality || 0.75;
+/* ---------- СЖАТИЕ ФОТО (возвращает файл) ---------- */
+function compressImageToFile(file, maxSide, quality) {
+    maxSide = maxSide || 1000; quality = quality || 0.75;
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('read'));
@@ -74,14 +106,18 @@ function compressImage(file, maxSide, quality) {
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, w, h);
                 ctx.drawImage(img, 0, 0, w, h);
-                resolve(c.toDataURL('image/jpeg', quality));
+                
+                // Возвращаем именно файл, а не текст
+                c.toBlob(blob => {
+                    resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+                }, 'image/jpeg', quality);
             };
             img.src = reader.result;
         };
         reader.readAsDataURL(file);
     });
 }
-window.compressImage = compressImage;
+window.compressImageToFile = compressImageToFile;
 
 /* ---------- REVEAL ---------- */
 const revealObserver = new IntersectionObserver(entries => {
