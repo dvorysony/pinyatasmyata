@@ -8,18 +8,253 @@
 <meta name="keywords" content="пиньята красноярск, пиньята на заказ, пиньята шар, пиньята шайба, пиньята цифра, пиньята торт, пиньята 3d">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile-app.css">
 
 <style>
+/* ===== КОМПАКТНЫЙ ПРОМО-БАННЕР (АКЦИЯ) ===== */
+.promo-banner {
+    display: grid !important;
+    grid-template-columns: 150px 1fr !important;
+    align-items: stretch !important;
+    margin: 0 0 16px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: linear-gradient(135deg, #FFFCF9 0%, #FDF3EC 100%) !important;
+    border: 1px solid rgba(199, 154, 85, 0.35) !important;
+    box-shadow: 0 8px 24px rgba(54, 28, 31, 0.06) !important;
+}
+.promo-banner--no-image {
+    grid-template-columns: 1fr !important;
+}
+.promo-banner__image {
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #F4E9E3 !important;
+    display: flex;
+}
+.promo-banner__image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+.promo-banner__content {
+    padding: 14px 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-width: 0;
+}
+.promo-banner__title {
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    color: var(--ink) !important;
+}
+.promo-banner__text {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    color: var(--ink-soft) !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal !important;
+}
+.promo-banner__price {
+    margin-top: 2px !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    color: var(--brand) !important;
+}
+
+/* ===== КОМПАКТНАЯ ИЕРАРХИЯ ФИЛЬТРОВ ===== */
+.catalog-filters-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+/* 1. Верхний уровень: Segmented control (Пиньяты / Шары) */
+.cats-segmented {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 3px !important;
+    margin: 0 !important;
+    height: 38px !important;
+    background: rgba(255, 252, 249, 0.85) !important;
+    border: 1px solid rgba(199, 154, 85, 0.35) !important;
+    border-radius: 12px !important;
+    overflow: visible !important;
+}
+.cats-segmented .cat-btn-main {
+    height: 30px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #6B4E2B !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+.cats-segmented .cat-btn-main.active {
+    background: linear-gradient(180deg, #7E1F3B 0%, #5C142B 100%) !important;
+    color: #FBF3E8 !important;
+    box-shadow: 0 2px 8px rgba(92, 20, 43, 0.22) !important;
+}
+
+/* 2. Строка: Подкатегории (горизонтальный скролл) + Тоггл наличия */
+.filters-sub-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cats-scroll-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+.cats-scroll-row::-webkit-scrollbar {
+    display: none !important;
+}
+
+.cats-scroll-row .cat-btn-sub {
+    flex: 0 0 auto !important;
+    height: 31px !important;
+    padding: 0 11px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(199, 154, 85, 0.3) !important;
+    background: rgba(255, 252, 249, 0.85) !important;
+    color: var(--ink-soft) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+.cats-scroll-row .cat-btn-sub.active {
+    background: var(--accent-soft) !important;
+    color: var(--brand-deep) !important;
+    border-color: rgba(165, 47, 82, 0.35) !important;
+    font-weight: 700 !important;
+}
+
+/* 3. Компактный тоггл «В наличии» */
+.stock-toggle-chip {
+    flex: 0 0 auto;
+    height: 31px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(199, 154, 85, 0.35);
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+.stock-toggle-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.stock-toggle-switch {
+    position: relative;
+    width: 26px;
+    height: 15px;
+    border-radius: 999px;
+    background: rgba(166, 141, 130, 0.35);
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+.stock-toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+.stock-toggle-chip:has(input:checked) {
+    background: rgba(79, 117, 68, 0.1);
+    border-color: rgba(79, 117, 68, 0.45);
+    color: #3d5c35;
+}
+.stock-toggle-chip:has(input:checked) .stock-toggle-switch {
+    background: #4f7544;
+}
+.stock-toggle-chip:has(input:checked) .stock-toggle-switch::after {
+    transform: translateX(11px);
+}
+
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
 @media (max-width: 900px) {
-    .page-hero { padding: 30px 0 20px !important; }
-    .page-hero h1 { font-size: 28px !important; margin-bottom: 10px !important; }
-    .page-hero p { font-size: 13px !important; }
-    .page-hero .section-eyebrow { margin-bottom: 10px !important; }
+    .page-hero { padding: 18px 0 12px !important; }
+    .page-hero h1 { font-size: 24px !important; margin-bottom: 6px !important; }
+    .page-hero p { font-size: 12.5px !important; line-height: 1.4 !important; }
+    .page-hero .section-eyebrow { margin-bottom: 6px !important; }
+
+    .promo-banner {
+        grid-template-columns: 104px 1fr !important;
+        border-radius: 14px !important;
+        margin-bottom: 12px !important;
+    }
+    .promo-banner--no-image {
+        grid-template-columns: 1fr !important;
+    }
+    .promo-banner__content {
+        padding: 10px 12px !important;
+        gap: 3px !important;
+    }
+    .promo-banner__title {
+        font-size: 14px !important;
+    }
+    .promo-banner__text {
+        font-size: 11.5px !important;
+        -webkit-line-clamp: 3;
+    }
+    .promo-banner__price {
+        font-size: 13.5px !important;
+    }
 
     .catalog {
         grid-template-columns: repeat(3, 1fr) !important;
@@ -97,10 +332,10 @@
     </div>
 </section>
 
-<section style="padding-top:20px;padding-bottom:96px">
+<section style="padding-top:8px;padding-bottom:84px">
     <div class="container">
 
-        <!-- Промо-баннер из админки -->
+        <!-- Компактный промо-баннер из админки -->
         <div class="promo-banner" id="promoBanner" style="display:none">
             <div class="promo-banner__image" id="promoBannerImage"></div>
             <div class="promo-banner__content">
@@ -110,30 +345,34 @@
             </div>
         </div>
 
-        <!-- Основные категории -->
-        <div class="cats" id="mainCats"></div>
+        <!-- Компактная панель фильтров -->
+        <div class="catalog-filters-bar">
+            <!-- Верхний уровень: Segmented control (Пиньяты / Шары) -->
+            <div class="cats cats-segmented" id="mainCats"></div>
 
-        <!-- Подкатегории -->
-        <div class="cats cats-sub" id="subCats"></div>
-
-        <!-- Фильтр «Все / В наличии» -->
-        <div class="catalog-stock-filter" id="stockFilter">
-            <button type="button" data-filter="all" class="active" onclick="setCatalogStockFilter('all', this)">Все</button>
-            <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
+            <!-- Подкатегории в одну прокручиваемую строку + тоггл «В наличии» -->
+            <div class="filters-sub-row">
+                <div class="cats cats-sub cats-scroll-row" id="subCats"></div>
+                <label class="stock-toggle-chip" title="Показать только товары в наличии">
+                    <input type="checkbox" id="stockToggleInput" onchange="toggleCatalogStock(this.checked)">
+                    <span class="stock-toggle-switch"></span>
+                    <span>В наличии</span>
+                </label>
+            </div>
         </div>
 
-        <!-- Сетка товаров -->
+        <!-- Сетка товаров (заполняется сервером для SEO и быстрой загрузки) -->
         <div class="catalog" id="productList">
             <p class="catalog-empty">Загрузка…</p>
         </div>
 
-        <div class="how-contact reveal" style="margin-top:56px">
+        <div class="how-contact reveal" style="margin-top:48px">
             <h3>Не нашли подходящую? <span class="accent">Сделаем под вас</span></h3>
             <p>Расскажите идею — придумаем дизайн, согласуем сроки и сделаем пиньяту специально для вашего праздника.</p>
             <div class="row">
                 <button class="btn btn-primary" type="button" onclick="openOrder()">Оставить заявку</button>
-                <a class="btn btn-soft" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬 WhatsApp</a>
-                <a class="btn btn-outline" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">👥 ВКонтакте</a>
+                <a class="btn btn-soft" href="https://wa.me" target="_blank" rel="noopener">💬 WhatsApp</a>
+                <a class="btn btn-outline" href="https://vk.ru" target="_blank" rel="noopener">👥 ВКонтакте</a>
             </div>
         </div>
 
@@ -149,9 +388,9 @@
             <p class="footer-about">Авторские изделия ручной работы. Для самых важных праздников в Красноярске.</p>
             <div class="footer-tagline">🎉 Пусть ура кричат ребята!</div>
             <div class="footer-socials">
-                <a class="soc vk" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">VK</a>
-                <a class="soc wa" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬</a>
-                <a class="soc ig" href="https://www.instagram.com/pinyatasmyata" target="_blank" rel="noopener">📷</a>
+                <a class="soc vk" href="https://vk.ru" target="_blank" rel="noopener">VK</a>
+                <a class="soc wa" href="https://wa.me" target="_blank" rel="noopener">💬</a>
+                <a class="soc ig" href="https://instagram.com" target="_blank" rel="noopener">📷</a>
             </div>
         </div>
         <div class="footer-col">
@@ -167,9 +406,9 @@
             <h4>Контакты</h4>
             <ul class="footer-contacts">
                 <li><a href="tel:+79095415959"><span class="ic">📱</span> +7 909 541-59-59</a></li>
-                <li><a href="https://wa.me/79095415959" target="_blank" rel="noopener"><span class="ic">💬</span> WhatsApp</a></li>
-                <li><a href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener"><span class="ic">👥</span> ВКонтакте</a></li>
-                <li><a href="https://www.instagram.com/pinyatasmyata" target="_blank" rel="noopener"><span class="ic">📷</span> Instagram</a></li>
+                <li><a href="https://wa.me" target="_blank" rel="noopener"><span class="ic">💬</span> WhatsApp</a></li>
+                <li><a href="https://vk.ru" target="_blank" rel="noopener"><span class="ic">👥</span> ВКонтакте</a></li>
+                <li><a href="https://instagram.com" target="_blank" rel="noopener"><span class="ic">📷</span> Instagram</a></li>
             </ul>
         </div>
     </div>
@@ -194,8 +433,8 @@
         <div class="form-status" id="orderStatus"></div>
         <div class="modal-divider">или напишите нам</div>
         <div class="modal-alt">
-            <a class="wa" href="https://wa.me/79095415959" target="_blank" rel="noopener">💬 WhatsApp</a>
-            <a class="vk" href="https://vk.ru/pinyatasmyata" target="_blank" rel="noopener">👥 ВКонтакте</a>
+            <a class="wa" href="https://wa.me" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a class="vk" href="https://vk.ru" target="_blank" rel="noopener">👥 ВКонтакте</a>
         </div>
     </div>
 </div>
@@ -216,7 +455,7 @@
 let allProducts = [];
 let currentMain = 'pinyaty';
 let currentSub  = 'all';
-let currentStock = 'all';
+let onlyInStock = false;
 
 const MAIN_CATEGORIES = [
     { key: 'pinyaty', label: 'Пиньяты', icon: '🎉' },
@@ -241,8 +480,10 @@ const SUB_CATEGORIES = {
 async function loadPromoBanner() {
     const banner = document.getElementById('promoBanner');
     if (!banner) return;
-    let promo = null;
-    try { promo = await apiGet('/api/promo'); } catch (e) { promo = null; }
+    let promo = window.__INITIAL_DATA__ ? window.__INITIAL_DATA__.promo : null;
+    if (!window.__INITIAL_DATA__) {
+        try { promo = await apiGet('/api/promo'); } catch (e) { promo = null; }
+    }
     if (!promo) { banner.style.display = 'none'; return; }
 
     document.getElementById('promoBannerTitle').textContent = promo.name || '';
@@ -258,8 +499,8 @@ async function loadPromoBanner() {
 
     const imgWrap = document.getElementById('promoBannerImage');
     if (promo.image) {
-        imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="" loading="lazy">`;
-        imgWrap.style.display = 'block';
+        imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="${esc(promo.name || 'Акция')}" loading="lazy" decoding="async">`;
+        imgWrap.style.display = 'flex';
         banner.classList.remove('promo-banner--no-image');
     } else {
         imgWrap.innerHTML = '';
@@ -271,6 +512,10 @@ async function loadPromoBanner() {
 
 /* ---------- ЗАГРУЗКА ---------- */
 async function loadProducts() {
+    if (window.__INITIAL_DATA__ && Array.isArray(window.__INITIAL_DATA__.products)) {
+        allProducts = window.__INITIAL_DATA__.products;
+        return;
+    }
     try {
         const data = await apiGet('/api/products');
         allProducts = data.filter(p =>
@@ -328,8 +573,9 @@ function handleImgError(img) {
 
 /* ---------- КАРТОЧКА ---------- */
 function productHTML(p, i, badge) {
+    const loadingAttr = i < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
     const media = p.image
-        ? `<div class="product-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="handleImgError(this)"></div>`
+        ? `<div class="product-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" ${loadingAttr} decoding="async" onerror="handleImgError(this)"></div>`
         : `<div class="product-placeholder">🧶</div>`;
 
     const desc = p.desc ? `<p>${esc(p.desc)}</p>` : '';
@@ -354,7 +600,7 @@ function productHTML(p, i, badge) {
     </article>`;
 }
 
-/* ---------- ТАБЫ ---------- */
+/* ---------- ТАБЫ И ФИЛЬТРЫ ---------- */
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
@@ -367,7 +613,12 @@ function renderSubCats() {
     const box = document.getElementById('subCats');
     if (!box) return;
     const subs = SUB_CATEGORIES[currentMain] || [];
-    if (!subs.length) { box.innerHTML = ''; return; }
+    if (!subs.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+    }
+    box.style.display = 'flex';
     box.innerHTML = subs.map(s =>
         `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
     ).join('');
@@ -387,10 +638,8 @@ function setSubCategory(key) {
     renderGrid();
 }
 
-function setCatalogStockFilter(filter, btn) {
-    currentStock = filter;
-    document.querySelectorAll('#stockFilter button').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+function toggleCatalogStock(checked) {
+    onlyInStock = !!checked;
     renderGrid();
 }
 
@@ -404,7 +653,7 @@ function renderGrid() {
     if (currentMain === 'pinyaty' && currentSub && currentSub !== 'all') {
         items = items.filter(p => (p.category_sub || 'other') === currentSub);
     }
-    if (currentStock === 'instock') {
+    if (onlyInStock) {
         items = items.filter(p => p.inStock);
     }
 
@@ -412,7 +661,9 @@ function renderGrid() {
 
     if (!items.length) {
         if (currentMain === 'balls') {
-            box.innerHTML = '<div class="catalog-empty" style="grid-column:1/-1;text-align:center;padding:64px 24px;"><div style="font-size:64px;margin-bottom:20px;">🚧</div><h3 style="font-size:24px;font-weight:800;">Шары скоро появятся</h3><p>Загляните в раздел пиньят.</p></div>';
+            box.innerHTML = '<div class="catalog-empty" style="grid-column:1/-1;text-align:center;padding:48px 24px;"><div style="font-size:52px;margin-bottom:14px;">🚧</div><h3 style="font-size:20px;font-weight:800;">Шары скоро появятся</h3><p>Загляните в раздел пиньят.</p></div>';
+        } else if (onlyInStock) {
+            box.innerHTML = '<p class="catalog-empty" style="grid-column:1/-1">В этой категории сейчас нет готовых изделий в наличии — сделаем под заказ за 2–4 дня!</p>';
         } else {
             box.innerHTML = '<p class="catalog-empty" style="grid-column:1/-1">Здесь пока нет товаров. Заходите позже — мы готовим новые работы.</p>';
         }
@@ -439,7 +690,11 @@ function applyUrlParams() {
     renderMainCats();
     renderSubCats();
     await Promise.all([ loadPromoBanner(), loadProducts() ]);
-    renderGrid();
+    if (window.__INITIAL_DATA__) {
+        window._currentRenderedItems = allProducts.filter(p => p.category_main === currentMain);
+    } else {
+        renderGrid();
+    }
 })();
 </script>
 <script src="mobile-app.js" defer></script>
