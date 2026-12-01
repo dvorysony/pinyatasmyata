@@ -258,7 +258,7 @@ async function loadPromoBanner() {
 
     const imgWrap = document.getElementById('promoBannerImage');
     if (promo.image) {
-        imgWrap.innerHTML = '<img src="' + esc(promo.image) + '" alt="" loading="lazy">';
+        imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="" loading="lazy">`;
         imgWrap.style.display = 'block';
         banner.classList.remove('promo-banner--no-image');
     } else {
@@ -320,32 +320,38 @@ function closeLightbox() {
     document.body.classList.remove('modal-open');
 }
 
+function handleImgError(img) {
+    if (img && img.parentElement) {
+        img.parentElement.innerHTML = '<div class="product-placeholder">🧶</div>';
+    }
+}
+
 /* ---------- КАРТОЧКА ---------- */
 function productHTML(p, i, badge) {
     const media = p.image
-        ? '<div class="product-img-wrap"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.parentElement.innerHTML='<div class=&quot;product-placeholder&quot;>🧶</div>';"></div>'
-        : '<div class="product-placeholder">🧶</div>';
+        ? `<div class="product-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="handleImgError(this)"></div>`
+        : `<div class="product-placeholder">🧶</div>`;
 
-    const desc = p.desc ? '<p>' + esc(p.desc) + '</p>' : '';
+    const desc = p.desc ? `<p>${esc(p.desc)}</p>` : '';
     const delay = 'reveal delay-' + Math.min(4, (i % 4) + 1);
 
     const badgeHTML = badge
-        ? '<div class="product-badge" style="position:absolute;top:14px;right:14px;background:linear-gradient(135deg,#4f7544,#3d5c35);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;box-shadow:0 6px 14px rgba(79,117,68,.35);z-index:5;">' + esc(badge) + '</div>'
+        ? `<div class="product-badge" style="position:absolute;top:14px;right:14px;background:linear-gradient(135deg,#4f7544,#3d5c35);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;box-shadow:0 6px 14px rgba(79,117,68,.35);z-index:5;">${esc(badge)}</div>`
         : '';
 
     const priceHTML = typeof renderDiscountPrice === 'function'
         ? renderDiscountPrice(p.price, p.old_price)
-        : '<div class="price">' + esc(p.price || 'по запросу') + '</div>';
+        : `<div class="price">${esc(p.price || 'по запросу')}</div>`;
 
-    return '<article class="product ' + delay + '" style="position:relative;cursor:pointer;" onclick="openLightbox(' + i + ')">' +
-        badgeHTML +
-        media +
-        '<div class="product-info">' +
-            '<h3>' + esc(p.name) + '</h3>' + desc +
-            priceHTML +
-            '<button class="btn btn-primary" type="button" data-product="' + esc(p.name) + '" onclick="event.stopPropagation()">Заказать</button>' +
-        '</div>' +
-    '</article>';
+    return `<article class="product ${delay}" style="position:relative;cursor:pointer;" onclick="openLightbox(${i})">
+        ${badgeHTML}
+        ${media}
+        <div class="product-info">
+            <h3>${esc(p.name)}</h3>${desc}
+            ${priceHTML}
+            <button class="btn btn-primary" type="button" data-product="${esc(p.name)}" onclick="event.stopPropagation()">Заказать</button>
+        </div>
+    </article>`;
 }
 
 /* ---------- ТАБЫ ---------- */
@@ -353,10 +359,7 @@ function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
     box.innerHTML = MAIN_CATEGORIES.map(c =>
-        '<button class="cat-btn cat-btn-main' + (c.key === currentMain ? ' active' : '') + '" ' +
-            'type="button" onclick="setMainCategory('' + c.key + '')">' +
-            c.icon + ' ' + c.label +
-        '</button>'
+        `<button class="cat-btn cat-btn-main${c.key === currentMain ? ' active' : ''}" type="button" onclick="setMainCategory('${c.key}')">${c.icon} ${c.label}</button>`
     ).join('');
 }
 
@@ -366,10 +369,7 @@ function renderSubCats() {
     const subs = SUB_CATEGORIES[currentMain] || [];
     if (!subs.length) { box.innerHTML = ''; return; }
     box.innerHTML = subs.map(s =>
-        '<button class="cat-btn cat-btn-sub' + (s.key === currentSub ? ' active' : '') + '" ' +
-            'type="button" onclick="setSubCategory('' + s.key + '')">' +
-            s.label +
-        '</button>'
+        `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
     ).join('');
 }
 
