@@ -1984,3 +1984,54 @@ body {
     min-height: 2.9em;             /* 2 строки × 1.45 */
     line-height: 1.45;
 }
+/* =========================================================
+   КОМПАКТНАЯ АКЦИЯ ДЛЯ МОБИЛЬНЫХ (БЛОК ПРОМО)
+   ========================================================= */
+@media (max-width: 720px) {
+    /* Делаем сам блок более аккуратным */
+    .promo-banner {
+        margin: 0 0 24px;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(54, 28, 31, 0.06);
+    }
+
+    /* Уменьшаем высоту картинки, чтобы блок не растягивался */
+    .promo-banner__image {
+        max-height: 170px; 
+        min-height: 0;
+    }
+    
+    .promo-banner__image img {
+        height: 170px;
+        object-fit: cover;
+        object-position: center 20%; /* Центрируем картинку, чтобы Санта не обрезался */
+    }
+
+    /* Уменьшаем внутренние отступы контента */
+    .promo-banner__content {
+        padding: 16px 20px 20px;
+        gap: 6px;
+    }
+
+    /* Уменьшаем заголовок */
+    .promo-banner__title {
+        font-size: 18px;
+        margin-bottom: 2px;
+    }
+
+    /* Ограничиваем длинный текст (от админа) до 3 строк */
+    .promo-banner__text {
+        font-size: 13px;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Делаем цену чуть меньше, но выразительной */
+    .promo-banner__price {
+        font-size: 17px;
+        margin-top: 4px;
+    }
+}
