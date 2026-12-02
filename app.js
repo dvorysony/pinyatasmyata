@@ -57,7 +57,7 @@ window.parsePrice = parsePrice;
 
 /* ---------- СЖАТИЕ ФОТО ---------- */
 function compressImage(file, maxSide, quality) {
-    maxSide = maxSide || 800; quality = quality || 0.70;
+    maxSide = maxSide || 1100; quality = quality || 0.82;
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('read'));
