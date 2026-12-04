@@ -1038,6 +1038,25 @@ async function savePriceQuick(id, fromValue) {
         item.price = newPrice; flashRow(id);
     } catch (e) { alert('Не удалось: ' + e.message); }
 }
+    
+async function saveOldPrice(id, value) {
+    const item = cache.find(p => p.id === id);
+    if (!item) return;
+
+    const oldPrice = String(value || '').replace(/\D/g, '');
+
+    try {
+        await apiSend('PUT', '/api/products/' + encodeURIComponent(id), {
+            old_price: oldPrice ? Number(oldPrice) : null
+        });
+
+        item.old_price = oldPrice ? Number(oldPrice) : null;
+        flashRow(id);
+    } catch (e) {
+        alert('Не удалось сохранить старую цену: ' + e.message);
+    }
+}
+
 async function savePriceRange(id, toValue) {
     const item = cache.find(p => p.id === id);
     if (!item) return;
@@ -1111,18 +1130,25 @@ function renderPreview() {
                 '<textarea class="ar-input ar-input--desc" rows="1" placeholder="Короткое описание" ' +
                     'onblur="saveField(\'' + esc(p.id) + '\',\'desc\',this.value)" oninput="autoGrow(this)">' + esc(p.desc || '') + '</textarea>' +
             '</div>' +
-           <div class="admin-row__price">
-    <!-- Текущая цена -->
-    <div class="ar-price-wrap" title="Текущая цена">
-        <input type="number" class="ar-input ar-input--price" value="${p.price}" placeholder="Цена" onchange="updateProduct('${p.id}', 'price', this.value)">
-        <span class="ar-price-cur">₽</span>
-    </div>
-    
-    <!-- Старая цена (для скидки) -->
-    <div class="ar-price-wrap" title="Старая цена (чтобы показать скидку)" style="opacity: 0.7;">
-        <input type="number" class="ar-input ar-input--price" value="${p.old_price || ''}" placeholder="Было" onchange="updateProduct('${p.id}', 'old_price', this.value)">
-        <span class="ar-price-cur">₽</span>
-    </div>
+          
+            '<div class="admin-row__price">' +
+                '<div class="ar-price-wrap" title="Текущая цена">' +
+                    '<input class="ar-input ar-input--price" type="text" inputmode="numeric" value="' + esc(priceFrom) + '" placeholder="0" ' +
+                        'onblur="savePriceQuick(\'' + esc(p.id) + '\', this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">' +
+                    '<span class="ar-price-cur">₽</span>' +
+                '</div>' +
+                '<div class="ar-price-wrap" title="Старая цена (для скидки)" style="opacity:0.7">' +
+                    '<input class="ar-input ar-input--price" type="number" value="' + esc(p.old_price || '') + '" placeholder="Было" ' +
+                        'onblur="saveOldPrice(\'' + esc(p.id) + '\', this.value)">' +
+                    '<span class="ar-price-cur">₽</span>' +
+                '</div>' +
+                '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
+                    '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
+                    '<option value="fixed"' + (priceType === 'fixed' ? ' selected' : '') + '>фикс</option>' +
+                    '<option value="range"' + (priceType === 'range' ? ' selected' : '') + '>от–до</option>' +
+                '</select>' + priceToWrap +
+            '</div>' +
+
 
                 '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
                     '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
