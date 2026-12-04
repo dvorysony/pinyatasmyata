@@ -56,14 +56,24 @@ async function seedIfEmpty() {
     } catch (e) { console.error('seed:', e.message); }
 }
 
+
 async function dbList() {
-    const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
-    if (error) return [];
-    return data.map(p => ({
+    const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('id', { ascending: true });
+
+    if (error) {
+        console.error('Ошибка загрузки товаров из Supabase:', error);
+        throw error;
+    }
+
+    return (data || []).map(p => ({
         id: String(p.id),
         name: p.name,
         desc: p.descr || '',
-        price: p.price,
+        price: p.price || '',
+        old_price: p.old_price ?? null,
         image: p.image || '',
         button: p.button || 'Написать',
         category: p.category || 'other',
@@ -204,8 +214,54 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
 
+/* АКЦИЯ / ПРОМОБАННЕР */
+if (pathname === '/api/promo' && req.method === 'GET') {
+    try {
+        const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .eq('category_main', '_promo')
+            .order('id', { ascending: true })
+            .limit(1);
+
+        if (error) {
+            console.error('Ошибка загрузки акции:', error);
+            return send(res, 500, { error: error.message });
+        }
+
+        if (!data || !data.length) {
+            return send(res, 200, null);
+        }
+
+        const p = data[0];
+
+        return send(res, 200, {
+            id: String(p.id),
+            name: p.name || '',
+            desc: p.descr || '',
+            price: p.price || '',
+            old_price: p.old_price ?? null,
+            image: p.image || ''
+        });
+
+    } catch (e) {
+        console.error('Ошибка /api/promo:', e);
+        return send(res, 500, { error: e.message });
+    }
+}
+
     /* ТОВАРЫ */
-    if (pathname === '/api/products' && req.method === 'GET') return send(res, 200, await dbList());
+  if (pathname === '/api/products' && req.method === 'GET') {
+    try {
+        return send(res, 200, await dbList());
+    } catch (e) {
+        console.error('Ошибка /api/products:', e);
+        return send(res, 500, {
+            error: 'Не удалось загрузить товары',
+            details: e.message
+        });
+    }
+}
     if (pathname === '/api/products' && req.method === 'POST') {
         if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
         try {
@@ -241,6 +297,12 @@ const server = http.createServer(async (req, res) => {
             const body = JSON.parse(await readBody(req));
             const update = {};
             if (body.price !== undefined) update.price = String(body.price);
+            if (body.old_price !== undefined) {
+    update.old_price =
+        body.old_price === null || body.old_price === ''
+            ? null
+            : Number(body.old_price);
+}
             if (body.name !== undefined) update.name = String(body.name);
             if (body.desc !== undefined) update.descr = String(body.desc);
             if (body.category_main !== undefined) update.category_main = String(body.category_main).slice(0, 30);
