@@ -147,3 +147,29 @@
         boot();
     }
 })();
+/* ---------- РЕНДЕР ЦЕНЫ СО СКИДКОЙ ---------- */
+function renderDiscountPrice(priceStr, oldPriceStr) {
+    // Извлекаем только цифры
+    const current = parseInt(String(priceStr || '').replace(/\D/g, ''), 10);
+    const old = parseInt(String(oldPriceStr || '').replace(/\D/g, ''), 10);
+
+    // Если старой цены нет или она меньше/равна текущей — выводим обычную цену
+    if (!old || !current || old <= current) {
+        return `<div class="price">${esc(priceStr || 'по запросу')}</div>`;
+    }
+
+    // Считаем процент скидки
+    const discountPercent = Math.round((1 - current / old) * 100);
+    
+    // Форматируем числа с пробелами
+    const format = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+    return `
+        <div class="price-block">
+            <span class="price-current">${format(current)} ₽</span>
+            <span class="price-old">${format(old)} ₽</span>
+            <span class="discount-badge">-${discountPercent}%</span>
+        </div>
+    `;
+}
+window.renderDiscountPrice = renderDiscountPrice;
