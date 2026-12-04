@@ -1556,3 +1556,145 @@ body {
         height: 200px;
     }
 }
+/* =========================================================
+   ФИКСЫ И НОВЫЕ БЛОКИ (Промо, Фильтр, Скидки)
+   ========================================================= */
+
+/* 1. Фикс карточки товара (чтобы блик не улетал) */
+.product { position: relative; }
+
+/* 2. Стили для подсказки в админке */
+.hint { color: var(--mute); font-size: 14px; text-align: center; padding: 20px; }
+
+/* 3. Фильтр «Все / В наличии» */
+.catalog-stock-filter {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 32px;
+}
+.catalog-stock-filter button {
+    padding: 10px 24px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .3s;
+}
+.catalog-stock-filter button:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    transform: translateY(-2px);
+}
+.catalog-stock-filter button.active {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+    box-shadow: 0 6px 16px rgba(165,47,82,.2);
+}
+
+/* 4. Промо-баннер (как на вашем фото) */
+.promo-banner {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid rgba(166,141,130,.2);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 32px;
+    position: relative;
+}
+.promo-banner__image {
+    width: 100%;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.promo-banner__image img {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    display: block;
+}
+.promo-banner__content {
+    padding: 24px;
+}
+.promo-banner__title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 12px;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+}
+.promo-banner__text {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+}
+.promo-banner__price {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--brand);
+}
+
+@media (min-width: 900px) {
+    .promo-banner { flex-direction: row; align-items: stretch; }
+    .promo-banner__image { flex: 0 0 50%; max-height: none; }
+    .promo-banner__image img { height: 100%; object-fit: cover; }
+    .promo-banner__content { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px; }
+    .promo-banner__title { font-size: 32px; }
+    .promo-banner__text { font-size: 16px; margin-bottom: 24px; }
+    .promo-banner__price { font-size: 28px; }
+}
+
+/* 5. Блок цены со скидкой */
+.price-block {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: auto 0 16px;
+    padding-top: 10px;
+}
+.price-current {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--brand);
+}
+.price-old {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mute);
+    text-decoration: line-through;
+}
+.discount-badge {
+    background: #FF4D4D;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+    margin-left: auto; /* сдвигает бейдж вправо на ПК, если есть место */
+}
+
+@media (max-width: 900px) {
+    .price-current { font-size: 13px; }
+    .price-old { font-size: 11px; }
+    .discount-badge { font-size: 9px; padding: 2px 5px; margin-left: 0; }
+    .price-block { gap: 4px; padding-top: 0; margin-bottom: 8px; }
+}
+
+/* 6. Фикс "ручки" bottom-sheet в лайтбоксе */
+@media (max-width: 900px) {
+    #imageLightbox .modal::before { display: none; }
+}
