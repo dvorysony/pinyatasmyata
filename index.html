@@ -1505,25 +1505,64 @@ async function toggleInStock(id, checked) {
 async function renderOrders() {
     const box = document.getElementById('ordersList');
     if (!box) return;
+    
     try { ordersCache = await apiGet('/api/orders'); } catch (e) { ordersCache = []; }
+    
     const badge = document.getElementById('tabBadgeOrders');
-    if (badge) { badge.textContent = ordersCache.length; badge.setAttribute('data-count', ordersCache.length); }
+    if (badge) { 
+        badge.textContent = ordersCache.length; 
+        badge.setAttribute('data-count', ordersCache.length); 
+    }
+    
     if (!ordersCache.length) {
         box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">📩</div><p class="admin-empty__text">Заявок пока нет.</p></div>';
         return;
     }
-    box.innerHTML = ordersCache.map(o => `
-        <div class="admin-row">
+    
+    box.innerHTML = ordersCache.map(o => {
+        // Форматируем дату отправки
+        let dateStr = '';
+        if (o.createdAt) {
+            const d = new Date(o.createdAt);
+            dateStr = d.toLocaleString('ru-RU', { 
+                day: '2-digit', month: '2-digit', year: 'numeric', 
+                hour: '2-digit', minute: '2-digit' 
+            });
+        }
+
+        return `
+        <div class="admin-row" style="align-items: flex-start;">
             <div class="admin-row__info">
-                <div class="ar-input ar-input--title">${esc(o.name)} · ${esc(o.phone)}</div>
-                <div class="ar-input ar-input--desc">${esc(o.product || '')} ${esc(o.orderDate || '')}</div>
-                <div style="font-size:12px;color:var(--mute)">${esc(o.comment || '')}</div>
+                
+                <!-- Имя, телефон и ДАТА -->
+                <div class="ar-input ar-input--title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border: none; padding: 0; background: transparent;">
+                    <span style="font-size: 15px; font-weight: 800; color: var(--ink);">${esc(o.name)} · ${esc(o.phone)}</span>
+                    <span style="font-size: 11px; color: var(--mute); font-weight: 600; background: var(--cream-soft); padding: 4px 10px; border-radius: 8px;">
+                        🕒 ${dateStr}
+                    </span>
+                </div>
+
+                <!-- Что заказали -->
+                ${(o.product || o.orderDate) ? `
+                <div style="font-size: 13px; color: var(--ink-soft); margin-top: 8px;">
+                    ${o.product ? `🎁 <b>Товар:</b> ${esc(o.product)}<br>` : ''}
+                    ${o.orderDate ? `📅 <b>Дата праздника:</b> ${esc(o.orderDate)}` : ''}
+                </div>` : ''}
+
+                <!-- Комментарий -->
+                ${o.comment ? `
+                <div style="font-size: 12px; color: var(--mute); margin-top: 8px; background: var(--cream); padding: 8px 12px; border-radius: 8px;">
+                    💬 ${esc(o.comment)}
+                </div>` : ''}
+
             </div>
+            
             <div class="admin-row__actions">
-                <button class="ar-btn" type="button" onclick="deleteOrder('${o.id}')">×</button>
+                <button class="ar-btn" type="button" title="Удалить заявку" onclick="deleteOrder('${o.id}')">×</button>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 async function deleteOrder(id) {
