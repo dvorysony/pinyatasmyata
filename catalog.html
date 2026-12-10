@@ -626,10 +626,9 @@ function initLazyImages(container) {
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
-    box.innerHTML = MAIN_CATEGORIES.map((c, i) =>
-        `<button class="cat-btn cat-btn-main${c.key === currentMain ? ' active' : ''} reveal delay-${(i % 4) + 1}" type="button" onclick="setMainCategory('${c.key}')">${c.icon} ${c.label}</button>`
+    box.innerHTML = MAIN_CATEGORIES.map(c =>
+        `<button class="cat-btn cat-btn-main${c.key === currentMain ? ' active' : ''}" type="button" onclick="setMainCategory('${c.key}')">${c.icon} ${c.label}</button>`
     ).join('');
-    observeReveals(); // <-- Добавляем наблюдение за новыми элементами
 }
 
 function renderSubCats() {
@@ -637,12 +636,10 @@ function renderSubCats() {
     if (!box) return;
     const subs = SUB_CATEGORIES[currentMain] || [];
     if (!subs.length) { box.innerHTML = ''; return; }
-    box.innerHTML = subs.map((s, i) =>
-        `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''} reveal delay-${(i % 4) + 1}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
+    box.innerHTML = subs.map(s =>
+        `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
     ).join('');
-    observeReveals(); // <-- Добавляем наблюдение за новыми элементами
 }
-
 function setMainCategory(key) {
     currentMain = key;
     currentSub = 'all';
