@@ -116,6 +116,7 @@
 }
 
 /* ===== ПРОМО-БАННЕР (КОМПАКТНЫЙ И АККУРАТНЫЙ) ===== */
+/* ===== ПРОМО-БАННЕР (КОМПАКТНЫЙ И АККУРАТНЫЙ) ===== */
 #promoBanner {
     display: flex;
     flex-direction: row;
@@ -131,7 +132,7 @@
     transition: all 0.3s ease;
 }
 
-/* Картинка слева */
+/* Картинка слева в свернутом виде */
 #promoBanner .promo-banner__image {
     flex: 0 0 120px;
     width: 120px;
@@ -147,9 +148,9 @@
     display: block;
 }
 
-/* Текст справа */
+/* Текст справа в свернутом виде */
 #promoBanner .promo-banner__content {
-    padding: 14px 36px 14px 18px; /* Отступ справа больше из-за стрелочки */
+    padding: 14px 36px 14px 18px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -161,7 +162,6 @@
     font-weight: 800;
     margin: 0 0 4px;
     color: var(--ink);
-    /* Обрезаем заголовок до 1 строки */
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
@@ -172,7 +172,6 @@
     line-height: 1.4;
     color: var(--ink-soft);
     margin: 0 0 8px;
-    /* Обрезаем текст до 2 строк */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -203,35 +202,69 @@
     pointer-events: none;
 }
 
-/* ===== РАСКРЫТОЕ СОСТОЯНИЕ ===== */
+/* ===== РАСКРЫТОЕ СОСТОЯНИЕ (КРАСИВО НА ПК) ===== */
 #promoBanner.promo-banner--expanded {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center; /* Центрируем всё */
+    background: #fff;
 }
+
+/* Картинка по центру и с ограничением высоты */
 #promoBanner.promo-banner--expanded .promo-banner__image {
     flex: none;
     width: 100%;
     height: auto;
-    max-height: 400px;
+    max-height: 400px; /* Ограничиваем высоту, чтобы не было гигантской */
+    margin: 20px 20px 0 20px;
     border-right: none;
-    border-bottom: 1px solid rgba(166,141,130,.1);
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 #promoBanner.promo-banner--expanded .promo-banner__image img {
-    object-fit: contain; /* Показывает картинку ЦЕЛИКОМ */
-    height: auto;
-    max-height: 400px;
+    width: auto;
+    max-width: 100%;
+    max-height: 380px;
+    object-fit: contain; /* Показывает картинку целиком */
+    border-radius: 12px;
+}
+
+/* Текст под картинкой по центру */
+#promoBanner.promo-banner--expanded .promo-banner__content {
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    padding: 20px 30px;
+}
+#promoBanner.promo-banner--expanded .promo-banner__title {
+    font-size: 22px;
+    -webkit-line-clamp: unset;
+    display: block;
+    margin-bottom: 10px;
 }
 #promoBanner.promo-banner--expanded .promo-banner__text {
-    -webkit-line-clamp: unset; /* Текст раскрывается полностью */
+    font-size: 15px;
+    -webkit-line-clamp: unset;
     display: block;
+    margin-bottom: 16px;
 }
+#promoBanner.promo-banner--expanded .promo-banner__price {
+    font-size: 20px;
+}
+
+/* Стрелочка переезжает наверх при раскрытии */
 #promoBanner.promo-banner--expanded .promo-banner__hint {
     transform: rotate(180deg);
-    top: 12px;
+    top: 20px;
     bottom: auto;
-    right: 12px;
+    right: 20px;
     background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    z-index: 10;
 }
 
 @media (max-width: 600px) {
@@ -239,6 +272,11 @@
     #promoBanner .promo-banner__content { padding: 10px 32px 10px 14px; }
     #promoBanner .promo-banner__title { font-size: 14px; }
     #promoBanner .promo-banner__text { font-size: 12px; -webkit-line-clamp: 2; margin-bottom: 6px; }
+    
+    /* На телефоне раскрытая картинка чуть меньше */
+    #promoBanner.promo-banner--expanded .promo-banner__image { max-height: 300px; margin: 10px 10px 0 10px; }
+    #promoBanner.promo-banner--expanded .promo-banner__image img { max-height: 280px; }
+    #promoBanner.promo-banner--expanded .promo-banner__content { padding: 15px; }
 }
 /* ===== Скелетоны ===== */
 .skeleton {
