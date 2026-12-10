@@ -13,6 +13,81 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile-app.css">
+    <style>
+/* ===== Сетка каталога: 3 в ряд, карточки одинаковой высоты ===== */
+.catalog {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+@media (max-width: 960px) {
+    .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .catalog { grid-template-columns: 1fr; }
+}
+.catalog .product {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.catalog .product-img-wrap {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: inherit;
+}
+.catalog .product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.catalog .product-placeholder {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+}
+.catalog .product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.catalog .product-info .btn {
+    margin-top: auto;
+}
+
+/* ===== Блок цены со скидкой ===== */
+.price--discount {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.price--discount .price-old {
+    text-decoration: line-through;
+    color: var(--mute, #a68d82);
+    font-size: 13px;
+    font-weight: 500;
+}
+.price--discount .price-current {
+    font-weight: 800;
+    color: var(--brand, #a52f52);
+}
+.price--discount .price-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f05b76, #a52f52);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 1.2;
+}
+</style>
 </head>
 <body>
 
