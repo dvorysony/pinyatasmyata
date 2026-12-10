@@ -74,7 +74,7 @@ async function dbList() {
         desc: p.descr || '',
         price: p.price || '',
         old_price: p.old_price ?? null,
-        image: p.image || '',
+        image: (p.image && p.image.startsWith('data:image')) ? ('/api/image/' + p.id) : (p.image || ''),
         button: p.button || 'Написать',
         category: p.category || 'other',
         category_main: p.category_main || 'pinyaty',
@@ -313,6 +313,34 @@ if (pathname === '/api/promo' && req.method === 'DELETE') {
         .eq('category_main', '_promo');
     if (error) return send(res, 500, { error: error.message });
     return send(res, 200, { ok: true });
+}
+    /* ОТДАЧА КАРТИНОК ИЗ БАЗЫ (без кэша, чтобы изменения применялись сразу) */
+const imgMatch = pathname.match(/^\/api\/image\/([^\/]+)$/);
+if (imgMatch && req.method === 'GET') {
+    try {
+        const { data, error } = await supabase
+            .from('products')
+            .select('image')
+            .eq('id', imgMatch[1])
+            .single();
+
+        if (error || !data || !data.image || !data.image.startsWith('data:image')) {
+            return send(res, 404, { error: 'Image not found' });
+        }
+
+        const parts = data.image.split(',');
+        const mimeMatch = parts[0].match(/data:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const buffer = Buffer.from(parts[1], 'base64');
+
+        res.writeHead(200, {
+            'Content-Type': mime,
+            'Cache-Control': 'no-store, no-cache, must-revalidate' // Запрещаем кэш
+        });
+        return res.end(buffer);
+    } catch (e) {
+        return send(res, 500, { error: 'Image error' });
+    }
 }
     /* ТОВАРЫ */
   if (pathname === '/api/products' && req.method === 'GET') {
