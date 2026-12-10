@@ -488,18 +488,18 @@
 <!-- НОВОГОДНЯЯ СЕКЦИЯ С ГИРЛЯНДОЙ -->
 <section class="ny-section-wrapper" style="padding: 20px 0 40px; position: relative; z-index: 2;">
     <div class="container">
-        <div class="ny-promo-block reveal">
+        <!-- Убрали класс reveal с самого блока, чтобы анимировать элементы внутри -->
+        <div class="ny-promo-block">
             <!-- Гирлянда -->
             <div class="ny-garland"></div>
             
             <div class="ny-content">
                 <div class="ny-text">
-                    <h2 class="ny-title">🎄 Новогодние новинки</h2>
-                    <!-- ОБНОВЛЕННЫЙ ТЕКСТ -->
-                    <p class="ny-desc">Украшайте дом этим волшебным декором, а затем разбивайте его на счастье! Наша фишка: спрячем внутрь милую игрушку ручной работы, которая останется после праздника.</p>
-                 <a href="catalog.html?cat=pinyaty&sub=newyear" class="btn btn-primary">Смотреть новинки</a>
+                    <h2 class="ny-title reveal delay-1">🎄 Новогодние новинки</h2>
+                    <p class="ny-desc reveal delay-2">Украшайте дом этим волшебным декором, а затем разбивайте его на счастье! Наша фишка: спрячем внутрь милую игрушку ручной работы, которая останется после праздника.</p>
+                    <a href="catalog.html?cat=pinyaty&sub=newyear" class="btn btn-primary reveal delay-3">Смотреть новинки</a>
                 </div>
-              <a href="catalog.html?cat=pinyaty&sub=newyear" class="ny-image-wrap">
+                <a href="catalog.html?cat=pinyaty&sub=newyear" class="ny-image-wrap reveal delay-2">
                     <img src="images/печенька.jpg" alt="Пиньята новогодняя печенька" onerror="this.src='images/logo.png'">
                 </a>
             </div>
