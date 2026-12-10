@@ -667,6 +667,10 @@
                     <span class="admin-tab__icon">🎁</span>
                     <span class="admin-tab__label">Акции</span>
                 </button>
+                <button class="admin-tab" data-tab="promo_home" type="button" onclick="switchAdminTab('promo_home')">
+    <span class="admin-tab__icon">🔥</span>
+    <span class="admin-tab__label">Главная</span>
+</button>
                 <button class="admin-tab" data-tab="colors" type="button" onclick="switchAdminTab('colors')">
                     <span class="admin-tab__icon">🎨</span>
                     <span class="admin-tab__label">Цвета</span>
@@ -698,6 +702,12 @@
         <button class="btn btn-soft btn-small" type="button" onclick="openPromoEditor()">➕ Добавить / изменить акцию</button>
     </div>
     <div id="promoList" class="admin-list"></div>
+</div>
+            <div class="admin-panel-view" data-view="promo_home">
+    <div class="admin-toolbar">
+        <button class="btn btn-soft btn-small" type="button" onclick="openHomePromoEditor()">➕ Редактировать блок</button>
+    </div>
+    <div id="homePromoList" class="admin-list"></div>
 </div>
             <div class="admin-panel-view" data-view="colors">
                 <div class="admin-empty">
@@ -924,7 +934,57 @@
         <div class="form-status" id="manualStatus"></div>
     </div>
 </div>
+<div class="modal-bg" id="homePromoModal">
+    <div class="modal" role="dialog">
+        <button class="modal-close" onclick="closeHomePromoEditor()">×</button>
+        <h2>Блок на <span class="accent">главной</span></h2>
+        
+        <div class="form-field">
+            <label>Картинка (лучше квадратную)</label>
+            <label class="photo-input-wrap" for="hpImage">
+                <div class="photo-input-icon">📷</div>
+                <div class="photo-input-text">Загрузить фото</div>
+                <input id="hpImage" type="file" accept="image/*">
+            </label>
+            <div class="photo-preview" id="hpPhotoPreview">
+                <img id="hpPhotoImg" alt="">
+                <button type="button" onclick="clearHpPhoto()">×</button>
+            </div>
+        </div>
 
+        <div class="form-field">
+            <label for="hpTitle">Заголовок *</label>
+            <input id="hpTitle" type="text" placeholder="Например: Новогодние новинки">
+        </div>
+        <div class="form-field">
+            <label for="hpDesc">Описание</label>
+            <textarea id="hpDesc" placeholder="Текст объявления"></textarea>
+        </div>
+        
+        <div class="form-field">
+            <label for="hpTheme">Оформление (растяжка)</label>
+            <select id="hpTheme">
+                <option value="newyear">🎄 Новогодняя (гирлянда)</option>
+                <option value="flowers">🌸 Цветочная (весна/лето)</option>
+                <option value="military">🎖️ Военная (георгиевская лента)</option>
+                <option value="summer">☀️ Летняя (солнечные лучи)</option>
+                <option value="none">Без оформления</option>
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="hpBtnText">Текст кнопки</label>
+            <input id="hpBtnText" type="text" placeholder="Например: Смотреть новинки">
+        </div>
+        <div class="form-field">
+            <label for="hpBtnLink">Ссылка (куда ведет кнопка)</label>
+            <input id="hpBtnLink" type="text" placeholder="catalog.html?cat=pinyaty&sub=newyear">
+        </div>
+
+        <button class="btn btn-primary" id="hpBtn" type="button" onclick="saveHomePromo()">Сохранить</button>
+        <div class="form-status" id="hpStatus"></div>
+    </div>
+</div>
 <!-- МОДАЛКА АКЦИИ — отдельная, НЕ внутри других -->
 <div class="modal-bg" id="promoModal">
     <div class="modal" role="dialog">
