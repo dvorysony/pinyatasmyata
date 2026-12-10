@@ -201,29 +201,7 @@
     transition: opacity .35s ease;
 }
 .product-img-wrap img[data-src] { opacity: 0; } 
-        /* ===== Бургер в правом верхнем углу ===== */
-#siteHeader .container.nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 10px;
-}
-/* Кнопка «Заказать» тянет всё вправо */
-#siteHeader .container.nav > .btn.btn-primary {
-    order: 500;
-    margin-left: auto;
-    flex-shrink: 0;
-}
-/* Бургер — самый последний, прижат к правому краю */
-#siteHeader .container.nav > #menuToggle {
-    order: 999;
-    margin-left: 8px;
-    flex-shrink: 0;
-}
-
-@media (max-width: 900px) {
-    #siteHeader .container.nav > .menu { display: none !important; }
-}
+       
 </style>
 </head>
 <body>
