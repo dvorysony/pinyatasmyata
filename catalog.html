@@ -400,10 +400,10 @@ function renderDiscountPrice(price, old_price) {
 
     if (oldNum > 0 && currentNum > 0 && oldNum > currentNum) {
         const percent = Math.round((oldNum - currentNum) / oldNum * 100);
-        return `<div class="price price--discount">
-            <span class="price-old">${oldNum.toLocaleString('ru-RU')} ₽</span>
+        return `<div class="price-block">
             <span class="price-current">${esc(price)}</span>
-            <span class="price-badge">−${percent}%</span>
+            <span class="price-old">${oldNum.toLocaleString('ru-RU')} ₽</span>
+            <span class="discount-badge">−${percent}%</span>
         </div>`;
     }
     return `<div class="price">${esc(price || 'по запросу')}</div>`;
