@@ -232,6 +232,93 @@
     .ny-image-wrap { flex: auto; width: 100%; }
     .ny-image-wrap img { height: 200px; }
 }
+    /* ============ НОВЫЙ ГЛАВНЫЙ ЭКРАН ============ */
+.hero-new-image-wrap {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(54,28,31,.1);
+    margin-bottom: -22px; /* Опускаем плашку на фото */
+    position: relative;
+    z-index: 1;
+}
+
+.hero-new-image-wrap img {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    display: block;
+}
+
+.hero-tagline {
+    display: inline-block;
+    background: var(--paper);
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 999px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    margin-bottom: 28px;
+}
+
+.hero-title {
+    font-size: clamp(36px, 5.5vw, 54px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+    margin: 0 0 20px;
+    letter-spacing: -0.04em;
+}
+
+.hero-subtitle {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 580px;
+    margin: 0 auto 30px;
+}
+
+.hero-info-box {
+    display: inline-block;
+    background: rgba(199, 154, 85, 0.1);
+    border: 1px solid rgba(199, 154, 85, 0.25);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 28px;
+    border-radius: 14px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+}
+
+/* Адаптив для мобильных */
+@media (max-width: 600px) {
+    .hero-new-image-wrap {
+        border-radius: 20px;
+        margin-bottom: -18px;
+    }
+    .hero-new-image-wrap img {
+        max-height: 300px;
+    }
+    .hero-tagline {
+        padding: 8px 16px;
+        font-size: 9px;
+        margin-bottom: 20px;
+    }
+    .hero-subtitle {
+        font-size: 14px;
+        padding: 0 15px;
+    }
+    .hero-info-box {
+        font-size: 12px;
+        padding: 12px 20px;
+        margin-bottom: 24px;
+    }
+}
 </style>
 
 <!-- SEO: Микроразметка -->
@@ -293,30 +380,40 @@
 <main>
 
 <!-- ГЛАВНЫЙ ЭКРАН -->
-<section class="hero-section" style="padding:112px 0 60px;position:relative;overflow:hidden;background:radial-gradient(circle at 84% 20%,rgba(240,91,118,.16),transparent 27%),radial-gradient(circle at 10% 90%,rgba(199,154,85,.11),transparent 28%),var(--cream)">
-    <div class="container" style="display:grid;grid-template-columns:1.02fr .98fr;gap:86px;align-items:center;position:relative;z-index:1">
+<!-- ГЛАВНЫЙ ЭКРАН (НОВЫЙ ДИЗАЙН) -->
+<section class="hero-section" style="padding: 30px 0 60px; position: relative; overflow: hidden; background: var(--cream);">
+    <div class="container" style="max-width: 900px; text-align: center;">
+        
+        <!-- Большое фото -->
+        <div class="hero-new-image-wrap reveal">
+            <!-- Замените images/main-big.jpg на путь к вашему новому большому фото -->
+            <img src="images/3d.jpg" alt="Пиньяты ручной работы в Красноярске">
+        </div>
+
+        <!-- Плашка -->
+        <div class="hero-tagline reveal delay-1">
+            Красноярск · ручная работа
+        </div>
+
+        <!-- Заголовок и текст -->
         <div class="hero-text-block">
-            <div class="hero-tagline" style="display:inline-flex;align-items:center;gap:10px;padding:8px 15px;background:rgba(255,255,255,.56);border:1px solid rgba(166,141,130,.22);border-radius:999px;font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.18em;text-transform:uppercase;margin-bottom:28px">Красноярск · ручная работа</div>
-            <h1 style="font-size:clamp(48px,6.3vw,82px);line-height:.98;margin:0 0 28px;font-weight:800;letter-spacing:-.065em;max-width:700px">Пиньяты, шары<br><span style="color:var(--brand)">и вязаный уют</span></h1>
+            <h1 class="hero-title reveal delay-2">
+                Пиньяты, шары<br>и вязаный уют
+            </h1>
             
-            <p style="font-size:16px;line-height:1.8;color:var(--ink-soft);max-width:540px;margin:0 0 24px">
-                Авторские изделия ручной работы для дней рождения, семейных праздников и особенных событий в Красноярске.<br>
-                <span style="display:inline-block; margin-top:10px; padding:6px 14px; background:rgba(165, 47, 82, 0.08); color:var(--brand); border-radius:8px; font-weight:800; font-size:14.5px;">⏳ Срок изготовления 2-4 дня. Срочные заказы обсудим индивидуально.</span>
+            <p class="hero-subtitle reveal delay-3">
+                Авторские изделия ручной работы для дней рождения, семейных праздников и особенных событий в Красноярске.
             </p>
             
-            <div style="display:flex;flex-wrap:wrap;gap:12px">
-                <a class="btn btn-primary" href="catalog.html">Смотреть каталог</a>
+            <div class="hero-info-box reveal delay-4">
+                ⏳ Срок изготовления 2–4 дня.<br>Срочные заказы обсудим индивидуально.
+            </div>
+            
+            <div class="reveal delay-4" style="margin-top: 10px;">
+                <a class="btn btn-primary" href="catalog.html" style="padding: 16px 36px; font-size: 14px;">Смотреть каталог</a>
             </div>
         </div>
-        
-        <div class="hero-card-block" style="position:relative;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,248,244,.72));border:1px solid rgba(166,141,130,.22);border-radius:34px;box-shadow:0 28px 70px rgba(54,28,31,.12);transform:rotate(2deg)">
-            <a href="catalog.html" class="hero-new-link">
-                <img src="images/3d.jpg" alt="Пиньяты 3D ручной работы на заказ в Красноярске" class="hero-new-img">
-                <div class="hero-new-btn">
-                    <span>Выбрать пиньяту</span>
-                </div>
-            </a>
-        </div>
+
     </div>
 </section>
 
