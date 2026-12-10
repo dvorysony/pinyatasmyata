@@ -640,11 +640,9 @@ function renderGrid() {
         return;
     }
 
-    box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
-    observeReveals();
-    box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
+  box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
 observeReveals();
-initLazyImages(box);   // ← новая строка
+initLazyImages(box);
 }
 
 function applyUrlParams() {
