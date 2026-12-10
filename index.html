@@ -435,14 +435,19 @@
     background: #F5F0EA;
 }
 
-/* Адаптив под ПК (чтобы на больших экранах не было слишком широко) */
+/* Адаптив под ПК */
 @media (min-width: 900px) {
     .hero-elite__img-wrap {
-        max-height: 600px;
-        border-radius: 0 0 30px 30px; /* Закругляем только низ на ПК */
+        max-height: 420px; /* Уменьшили с 600px до 420px */
+        border-radius: 0 0 30px 30px;
+    }
+    /* Чтобы при уменьшении высоты не обрезало главные объекты, 
+       зафиксируем центр картинки по вертикали */
+    .hero-elite__img-wrap img {
+        object-position: center 30%; 
     }
     .hero-elite__content {
-        margin-top: -30px;
+        margin-top: -40px; /* Плашку чуть сильнее накладываем на фото */
     }
     .hero-elite__btns {
         flex-direction: row;
@@ -450,7 +455,7 @@
         max-width: none;
         gap: 16px;
     }
-    .hero-btn-dark, .hero-btn-outline {
+    .hero-btn-dark {
         width: 260px;
     }
 }
