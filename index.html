@@ -16,6 +16,53 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
+    /* Базовые стили для декора */
+.promo-decor {
+    position: absolute; top: 0; left: 5%; right: 5%; height: 2px; z-index: 5;
+}
+
+/* 🎄 Новогодняя (Гирлянда) */
+#homePromoBlock[data-theme="newyear"] .promo-decor {
+    background: #C79A55;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+#homePromoBlock[data-theme="newyear"] .promo-decor::before {
+    content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 14px;
+    background-image: radial-gradient(circle, #FF4D4D 3px, transparent 4px), radial-gradient(circle, #FFD700 3px, transparent 4px);
+    background-size: 40px 14px; animation: blink 2s infinite alternate;
+}
+
+/* 🌸 Цветочная */
+#homePromoBlock[data-theme="flowers"] .promo-decor {
+    background: #FFB7C5;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(255,183,197,0.6);
+}
+#homePromoBlock[data-theme="flowers"] .promo-decor::before {
+    content: '🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺';
+    position: absolute; top: -10px; left: 0; right: 0; text-align: center;
+    letter-spacing: 15px; font-size: 16px;
+}
+
+/* 🎖️ Военная */
+#homePromoBlock[data-theme="military"] .promo-decor {
+    height: 6px; border-radius: 3px;
+    background: repeating-linear-gradient(90deg, #D49A2A 0 10px, #2B2B2B 10px 20px);
+}
+#homePromoBlock[data-theme="military"] .promo-decor::before {
+    content: '⭐'; position: absolute; left: 50%; top: -12px; transform: translateX(-50%);
+    font-size: 20px; color: #D49A2A; text-shadow: 0 0 5px #000;
+}
+
+/* ☀️ Летняя */
+#homePromoBlock[data-theme="summer"] .promo-decor {
+    height: 10px; background: linear-gradient(90deg, #00C9FF 0%, #92FE9D 100%); border-radius: 5px;
+}
+#homePromoBlock[data-theme="summer"] .promo-decor::before {
+    content: '☀️'; position: absolute; left: 50%; top: -15px; transform: translateX(-50%);
+    font-size: 30px; animation: spinSun 10s linear infinite;
+}
+@keyframes spinSun { 100% { transform: translateX(-50%) rotate(360deg); } }
 /* ============ ПРЕМИАЛЬНЫЙ БЛОК ПРИВЕТСТВИЯ ============ */
 .welcome-section {
     position: relative;
@@ -422,6 +469,142 @@
   },
   "priceRange": "1800-6000 RUB"
 }
+    let hpPhotoData = '';
+let currentHpPromo = null;
+
+async function loadHomePromoAdmin() {
+    const box = document.getElementById('homePromoList');
+    try { currentHpPromo = await apiGet('/api/promo-home'); } catch(e) { currentHpPromo = null; }
+    
+    if (!currentHpPromo) {
+        box.innerHTML = '<div class="admin-empty"><p class="admin-empty__text">Блок на главной выключен. Нажмите "Редактировать", чтобы включить.</p></div>';
+        return;
+    }
+    box.innerHTML = `<div class="admin-row">
+        <div class="admin-row__thumb"><img src="${esc(currentHpPromo.image)}"></div>
+        <div class="admin-row__info">
+            <div class="ar-input ar-input--title">${esc(currentHpPromo.name)}</div>
+            <div class="ar-input ar-input--desc">${esc(currentHpPromo.desc)}</div>
+            <div style="font-size:12px;color:var(--brand)">Стиль: ${currentHpPromo.theme}</div>
+        </div>
+        <div class="admin-row__actions">
+            <button class="ar-btn" type="button" onclick="openHomePromoEditor(true)">✎</button>
+            <button class="ar-btn" type="button" onclick="deleteHomePromo()">×</button>
+        </div>
+    </div>`;
+}
+
+function openHomePromoEditor(isEdit) {
+    const isE = !!isEdit && !!currentHpPromo;
+    document.getElementById('hpTitle').value = isE ? currentHpPromo.name : '';
+    document.getElementById('hpDesc').value = isE ? currentHpPromo.desc : '';
+    document.getElementById('hpTheme').value = isE ? currentHpPromo.theme : 'newyear';
+    document.getElementById('hpBtnText').value = isE ? currentHpPromo.btn_text : 'Смотреть новинки';
+    document.getElementById('hpBtnLink').value = isE ? currentHpPromo.btn_link : 'catalog.html';
+    
+    hpPhotoData = isE ? currentHpPromo.image : '';
+    const prev = document.getElementById('hpPhotoPreview');
+    if (hpPhotoData) {
+        document.getElementById('hpPhotoImg').src = hpPhotoData;
+        prev.style.display = 'block';
+    } else prev.style.display = 'none';
+
+    document.getElementById('hpStatus').textContent = '';
+    document.getElementById('homePromoModal').classList.add('open');
+    document.body.classList.add('modal-open');
+}
+
+function closeHomePromoEditor() {
+    document.getElementById('homePromoModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+}
+
+function clearHpPhoto() {
+    hpPhotoData = '';
+    document.getElementById('hpImage').value = '';
+    document.getElementById('hpPhotoPreview').style.display = 'none';
+}
+
+// Биндинг фото
+document.getElementById('hpImage')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file).then(dataUrl => {
+        hpPhotoData = dataUrl;
+        document.getElementById('hpPhotoImg').src = dataUrl;
+        document.getElementById('hpPhotoPreview').style.display = 'block';
+    });
+});
+
+async function saveHomePromo() {
+    const name = document.getElementById('hpTitle').value.trim();
+    if (!name) { alert('Введите заголовок'); return; }
+    
+    const btn = document.getElementById('hpBtn');
+    btn.disabled = true; btn.textContent = 'Сохраняем...';
+    
+    try {
+        await apiSend('POST', '/api/promo-home', {
+            name,
+            desc: document.getElementById('hpDesc').value.trim(),
+            image: hpPhotoData,
+            theme: document.getElementById('hpTheme').value,
+            btn_text: document.getElementById('hpBtnText').value.trim(),
+            btn_link: document.getElementById('hpBtnLink').value.trim()
+        });
+        document.getElementById('hpStatus').textContent = 'Сохранено!';
+        document.getElementById('hpStatus').className = 'form-status ok';
+        await loadHomePromoAdmin();
+        setTimeout(closeHomePromoEditor, 1000);
+    } catch(e) {
+        document.getElementById('hpStatus').textContent = 'Ошибка: ' + e.message;
+        document.getElementById('hpStatus').className = 'form-status err';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Сохранить';
+    }
+}
+
+async function deleteHomePromo() {
+    if (!confirm('Выключить блок на главной?')) return;
+    try {
+        await apiSend('DELETE', '/api/promo-home');
+        await loadHomePromoAdmin();
+    } catch(e) { alert('Ошибка'); }
+}
+    async function loadHomePromoFront() {
+    try {
+        const promo = await apiGet('/api/promo-home');
+        if (!promo) return; // Если в базе пусто, блок не показываем
+        
+        const section = document.getElementById('homePromoSection');
+        const block = document.getElementById('homePromoBlock');
+        
+        // Устанавливаем тему
+        block.setAttribute('data-theme', promo.theme || 'none');
+        
+        // Заполняем данные
+        document.getElementById('hpFrontTitle').textContent = promo.name;
+        document.getElementById('hpFrontDesc').textContent = promo.desc;
+        
+        const btn = document.getElementById('hpFrontBtn');
+        btn.textContent = promo.btn_text || 'Подробнее';
+        btn.href = promo.btn_link || '#';
+        
+        const imgLink = document.getElementById('hpFrontImgLink');
+        imgLink.href = promo.btn_link || '#';
+        
+        const img = document.getElementById('hpFrontImg');
+        img.src = promo.image || 'images/logo.png';
+        
+        // Плавное появление
+        section.style.display = 'block';
+        section.classList.add('reveal');
+        setTimeout(() => { section.classList.add('visible'); }, 100);
+    } catch(e) { console.log('Блок главной скрыт'); }
+}
+
+// Запускаем загрузку после загрузки DOM
+document.addEventListener('DOMContentLoaded', loadHomePromoFront);
 </script>
 
 </head>
@@ -486,21 +669,19 @@
 </section>
 
 <!-- НОВОГОДНЯЯ СЕКЦИЯ С ГИРЛЯНДОЙ -->
-<section class="ny-section-wrapper" style="padding: 20px 0 40px; position: relative; z-index: 2;">
+<!-- ДИНАМИЧЕСКИЙ БЛОК ИЗ АДМИНКИ -->
+<section class="ny-section-wrapper" id="homePromoSection" style="display:none; padding: 20px 0 40px; position: relative; z-index: 2;">
     <div class="container">
-        <!-- Убрали класс reveal с самого блока, чтобы анимировать элементы внутри -->
-        <div class="ny-promo-block">
-            <!-- Гирлянда -->
-            <div class="ny-garland"></div>
-            
+        <div class="ny-promo-block" id="homePromoBlock">
+            <div class="promo-decor" id="promoDecor"></div> <!-- Сюда будет ставиться гирлянда/цветочки -->
             <div class="ny-content">
                 <div class="ny-text">
-                    <h2 class="ny-title reveal delay-1">🎄 Новогодние новинки</h2>
-                    <p class="ny-desc reveal delay-2">Украшайте дом этим волшебным декором, а затем разбивайте его на счастье! Наша фишка: спрячем внутрь милую игрушку ручной работы, которая останется после праздника.</p>
-                    <a href="catalog.html?cat=pinyaty&sub=newyear" class="btn btn-primary reveal delay-3">Смотреть новинки</a>
+                    <h2 class="ny-title" id="hpFrontTitle"></h2>
+                    <p class="ny-desc" id="hpFrontDesc"></p>
+                    <a href="#" id="hpFrontBtn" class="btn btn-primary">Кнопка</a>
                 </div>
-                <a href="catalog.html?cat=pinyaty&sub=newyear" class="ny-image-wrap reveal delay-2">
-                    <img src="images/печенька.jpg" alt="Пиньята новогодняя печенька" onerror="this.src='images/logo.png'">
+                <a href="#" id="hpFrontImgLink" class="ny-image-wrap">
+                    <img src="" id="hpFrontImg" alt="">
                 </a>
             </div>
         </div>
