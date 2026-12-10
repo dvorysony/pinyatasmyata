@@ -678,7 +678,7 @@
                     <input class="admin-search" type="search" placeholder="Поиск по названию…" oninput="filterProducts(this.value)">
                     <button class="admin-filter active" type="button" onclick="setStockFilter('all', this)">Все</button>
                     <button class="admin-filter" type="button" onclick="setStockFilter('stock', this)">В наличии</button>
-                    <button class="admin-filter" type="button" onclick="setStockFilter('examples', this)">Примеры</button>
+                   
                 </div>
                 <div id="preview" class="admin-list"></div>
             </div>
@@ -1151,7 +1151,7 @@ function renderPreview() {
 
     let list = cache.slice();
     if (stockFilter === 'stock')    list = list.filter(p => p.inStock);
-    if (stockFilter === 'examples') list = list.filter(p => !p.inStock);
+   
     if (productSearch) list = list.filter(p => (p.name || '').toLowerCase().includes(productSearch));
 
     if (!list.length) {
