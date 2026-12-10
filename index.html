@@ -14,55 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile-app.css">
 
 <style>
-    /* Базовые стили для декора */
-.promo-decor {
-    position: absolute; top: 0; left: 5%; right: 5%; height: 2px; z-index: 5;
-}
-
-/* 🎄 Новогодняя (Гирлянда) */
-#homePromoBlock[data-theme="newyear"] .promo-decor {
-    background: #C79A55;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-}
-#homePromoBlock[data-theme="newyear"] .promo-decor::before {
-    content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 14px;
-    background-image: radial-gradient(circle, #FF4D4D 3px, transparent 4px), radial-gradient(circle, #FFD700 3px, transparent 4px);
-    background-size: 40px 14px; animation: blink 2s infinite alternate;
-}
-
-/* 🌸 Цветочная */
-#homePromoBlock[data-theme="flowers"] .promo-decor {
-    background: #FFB7C5;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(255,183,197,0.6);
-}
-#homePromoBlock[data-theme="flowers"] .promo-decor::before {
-    content: '🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺';
-    position: absolute; top: -10px; left: 0; right: 0; text-align: center;
-    letter-spacing: 15px; font-size: 16px;
-}
-
-/* 🎖️ Военная */
-#homePromoBlock[data-theme="military"] .promo-decor {
-    height: 6px; border-radius: 3px;
-    background: repeating-linear-gradient(90deg, #D49A2A 0 10px, #2B2B2B 10px 20px);
-}
-#homePromoBlock[data-theme="military"] .promo-decor::before {
-    content: '⭐'; position: absolute; left: 50%; top: -12px; transform: translateX(-50%);
-    font-size: 20px; color: #D49A2A; text-shadow: 0 0 5px #000;
-}
-
-/* ☀️ Летняя */
-#homePromoBlock[data-theme="summer"] .promo-decor {
-    height: 10px; background: linear-gradient(90deg, #00C9FF 0%, #92FE9D 100%); border-radius: 5px;
-}
-#homePromoBlock[data-theme="summer"] .promo-decor::before {
-    content: '☀️'; position: absolute; left: 50%; top: -15px; transform: translateX(-50%);
-    font-size: 30px; animation: spinSun 10s linear infinite;
-}
-@keyframes spinSun { 100% { transform: translateX(-50%) rotate(360deg); } }
 /* ============ ПРЕМИАЛЬНЫЙ БЛОК ПРИВЕТСТВИЯ ============ */
 .welcome-section {
     position: relative;
@@ -70,171 +24,77 @@
     padding: 60px 0 100px;
     border-radius: 60px 60px 0 0;
     z-index: 2;
-    background:
-        radial-gradient(circle at 12% 15%, rgba(240,91,118,.07), transparent 42%),
-        radial-gradient(circle at 88% 85%, rgba(199,154,85,.09), transparent 42%),
-        linear-gradient(180deg, #FCF9F4 0%, var(--cream) 100%);
-    box-shadow:
-        0 -40px 90px rgba(54, 28, 31, .07),
-        0 -1px 0 rgba(199, 154, 85, .18);
+    background: radial-gradient(circle at 12% 15%, rgba(240,91,118,.07), transparent 42%), radial-gradient(circle at 88% 85%, rgba(199,154,85,.09), transparent 42%), linear-gradient(180deg, #FCF9F4 0%, var(--cream) 100%);
+    box-shadow: 0 -40px 90px rgba(54, 28, 31, .07), 0 -1px 0 rgba(199, 154, 85, .18);
     overflow: hidden;
 }
-.welcome-section::before,
-.welcome-section::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 1px;
-    background: linear-gradient(180deg, transparent, var(--gold), transparent);
-    opacity: .4;
+.welcome-section::before, .welcome-section::after {
+    content: ''; position: absolute; left: 50%; transform: translateX(-50%); width: 1px; background: linear-gradient(180deg, transparent, var(--gold), transparent); opacity: .4;
 }
 .welcome-section::before { top: 30px; height: 40px; }
 .welcome-section::after { bottom: 40px; height: 40px; }
-.welcome-topline {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    pointer-events: none;
-}
-.welcome-topline span {
-    display: block;
-    width: 40px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold));
-}
+.welcome-topline { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.welcome-topline span { display: block; width: 40px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
 .welcome-topline span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
-.welcome-topline i {
-    display: block;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--gold);
-    box-shadow: 0 0 0 4px rgba(199, 154, 85, .15);
-}
+.welcome-topline i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(199, 154, 85, .15); }
 .welcome-inner { max-width: 880px; margin: 0 auto; text-align: center; }
-.welcome-eyebrow {
-    font-size: 10px; font-weight: 800; letter-spacing: .32em;
-    text-transform: uppercase; color: var(--mute); margin-bottom: 24px;
-}
-.welcome-title {
-    font-size: clamp(34px, 4.8vw, 58px);
-    font-weight: 800; line-height: 1.05; letter-spacing: -.05em;
-    color: var(--ink); margin: 0 0 32px;
-}
-.welcome-brand {
-    font-style: normal;
-    background: linear-gradient(135deg, var(--brand) 20%, var(--coral) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    position: relative;
-    display: inline-block;
-}
-.welcome-brand::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: -8px;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    border-radius: 2px;
-}
-.welcome-lead {
-    font-size: 18px; line-height: 1.85; color: var(--ink-soft);
-    max-width: 680px; margin: 0 auto 60px; font-weight: 400;
-}
-.welcome-list {
-    display: flex; flex-direction: column; gap: 0;
-    margin: 0 auto 60px; max-width: 760px;
-    text-align: left; border-top: 1px solid var(--line);
-}
-.welcome-item {
-    display: flex; gap: 0; padding: 34px 0;
-    border-bottom: 1px solid var(--line);
-    align-items: flex-start; position: relative;
-    transition: padding-left .55s var(--ease);
-}
+.welcome-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: var(--mute); margin-bottom: 24px; }
+.welcome-title { font-size: clamp(34px, 4.8vw, 58px); font-weight: 800; line-height: 1.05; letter-spacing: -.05em; color: var(--ink); margin: 0 0 32px; }
+.welcome-brand { font-style: normal; background: linear-gradient(135deg, var(--brand) 20%, var(--coral) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; display: inline-block; }
+.welcome-brand::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); border-radius: 2px; }
+.welcome-lead { font-size: 18px; line-height: 1.85; color: var(--ink-soft); max-width: 680px; margin: 0 auto 60px; font-weight: 400; }
+.welcome-list { display: flex; flex-direction: column; gap: 0; margin: 0 auto 60px; max-width: 760px; text-align: left; border-top: 1px solid var(--line); }
+.welcome-item { display: flex; gap: 0; padding: 34px 0; border-bottom: 1px solid var(--line); align-items: flex-start; position: relative; transition: padding-left .55s var(--ease); }
 .welcome-item:hover { padding-left: 10px; }
 .welcome-item__content { display: flex; gap: 22px; align-items: flex-start; }
-.welcome-item__icon {
-    width: 56px; height: 56px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; flex-shrink: 0;
-    background: linear-gradient(145deg, rgba(240,91,118,.08), rgba(199,154,85,.08));
-    border: 1px solid rgba(199,154,85,.2);
-    transition: transform .6s var(--ease), box-shadow .5s ease, background .5s ease;
-}
-.welcome-item:hover .welcome-item__icon {
-    transform: rotate(-6deg) scale(1.06);
-    box-shadow: 0 12px 26px rgba(165,47,82,.12);
-    background: linear-gradient(145deg, rgba(240,91,118,.14), rgba(199,154,85,.14));
-}
-.welcome-item__text {
-    font-size: 16.5px; line-height: 1.75; color: var(--ink-soft);
-    font-weight: 400; padding-top: 8px;
-}
-.welcome-item__text b {
-    color: var(--ink); font-weight: 700;
-    position: relative; display: inline-block;
-}
-.welcome-item__text b::after {
-    content: '';
-    position: absolute; left: 0; right: 0; bottom: 0;
-    height: 7px; background: rgba(240,91,118,.13);
-    z-index: -1; border-radius: 2px;
-}
-.welcome-final {
-    max-width: 760px; margin: 0 auto;
-    padding: 46px 42px 38px; position: relative;
-    background: linear-gradient(135deg, rgba(255,252,249,.92), rgba(248,215,221,.2));
-    border: 1px solid rgba(199,154,85,.22);
-    border-radius: 28px; overflow: hidden;
-    box-shadow: 0 20px 50px rgba(54,28,31,.06);
-}
-.welcome-final::before {
-    content: ''; position: absolute; top: 0; left: 50%;
-    transform: translateX(-50%);
-    width: 60px; height: 2px; background: var(--gold); border-radius: 2px;
-}
-.welcome-final__quote {
-    font-family: 'Manrope', serif; font-size: 130px; line-height: .6;
-    color: var(--gold); opacity: .22; position: absolute;
-    top: 18px; left: 28px; font-weight: 800; pointer-events: none;
-}
-.welcome-final__text {
-    font-size: clamp(18px, 2vw, 22px); line-height: 1.6;
-    color: var(--ink); font-weight: 500; margin: 0 0 22px;
-    letter-spacing: -.01em; position: relative; z-index: 1;
-}
-.welcome-final__text em {
-    font-style: italic; font-weight: 800; color: var(--brand);
-    position: relative; padding: 0 3px;
-}
-.welcome-final__text em::after {
-    content: '';
-    position: absolute; left: 0; right: 0; bottom: 2px;
-    height: 8px;
-    background: linear-gradient(90deg, rgba(240,91,118,.18), rgba(199,154,85,.18));
-    z-index: -1; border-radius: 4px;
-}
-.welcome-final__sign {
-    font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase;
-    color: var(--mute); font-weight: 700; position: relative; z-index: 1;
-}
-.welcome-section .reveal {
-    transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1), transform 1.2s cubic-bezier(.16, 1, .3, 1);
-    transform: translateY(40px);
-}
+.welcome-item__icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; background: linear-gradient(145deg, rgba(240,91,118,.08), rgba(199,154,85,.08)); border: 1px solid rgba(199,154,85,.2); transition: transform .6s var(--ease), box-shadow .5s ease, background .5s ease; }
+.welcome-item:hover .welcome-item__icon { transform: rotate(-6deg) scale(1.06); box-shadow: 0 12px 26px rgba(165,47,82,.12); background: linear-gradient(145deg, rgba(240,91,118,.14), rgba(199,154,85,.14)); }
+.welcome-item__text { font-size: 16.5px; line-height: 1.75; color: var(--ink-soft); font-weight: 400; padding-top: 8px; }
+.welcome-item__text b { color: var(--ink); font-weight: 700; position: relative; display: inline-block; }
+.welcome-item__text b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(240,91,118,.13); z-index: -1; border-radius: 2px; }
+.welcome-final { max-width: 760px; margin: 0 auto; padding: 46px 42px 38px; position: relative; background: linear-gradient(135deg, rgba(255,252,249,.92), rgba(248,215,221,.2)); border: 1px solid rgba(199,154,85,.22); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px rgba(54,28,31,.06); }
+.welcome-final::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 2px; background: var(--gold); border-radius: 2px; }
+.welcome-final__quote { font-family: 'Manrope', serif; font-size: 130px; line-height: .6; color: var(--gold); opacity: .22; position: absolute; top: 18px; left: 28px; font-weight: 800; pointer-events: none; }
+.welcome-final__text { font-size: clamp(18px, 2vw, 22px); line-height: 1.6; color: var(--ink); font-weight: 500; margin: 0 0 22px; letter-spacing: -.01em; position: relative; z-index: 1; }
+.welcome-final__text em { font-style: italic; font-weight: 800; color: var(--brand); position: relative; padding: 0 3px; }
+.welcome-final__text em::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px; background: linear-gradient(90deg, rgba(240,91,118,.18), rgba(199,154,85,.18)); z-index: -1; border-radius: 4px; }
+.welcome-final__sign { font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); font-weight: 700; position: relative; z-index: 1; }
+.welcome-section .reveal { transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1), transform 1.2s cubic-bezier(.16, 1, .3, 1); transform: translateY(40px); }
 .welcome-section .reveal.visible { transform: translateY(0); }
 .welcome-section .reveal.delay-1 { transition-delay: .12s; }
 .welcome-section .reveal.delay-2 { transition-delay: .24s; }
 .welcome-section .reveal.delay-3 { transition-delay: .36s; }
 .welcome-section .reveal.delay-4 { transition-delay: .48s; }
 
-/* ============ НОВОГОДНИЙ БЛОК (ШИРОКИЙ) ============ */
+/* ============ СЛАЙДЕР НА ГЛАВНОЙ ============ */
+.hp-slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 20px;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.hp-slider::-webkit-scrollbar { display: none; }
+.hp-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    position: relative;
+}
+.hp-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+.hp-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--line); border: 0; cursor: pointer; transition: all 0.3s;
+}
+.hp-dot.active { background: var(--brand); width: 24px; border-radius: 10px; }
+
+/* ============ БАЗОВЫЙ БЛОК НОВИНОК ============ */
 .ny-promo-block {
     position: relative;
     background: linear-gradient(135deg, #FFFCF9 0%, #FDF3EC 100%);
@@ -246,22 +106,6 @@
     z-index: 1;
     margin-top: 10px;
 }
-
-.ny-promo-block::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: 
-        radial-gradient(circle, #FFF 1.5px, transparent 2px),
-        radial-gradient(circle, #E6C994 2px, transparent 2.5px);
-    background-size: 60px 60px, 90px 90px;
-    background-position: 0 0, 30px 30px;
-    opacity: 0.5;
-    animation: twinkleBg 4s infinite alternate;
-    z-index: -1;
-    pointer-events: none;
-}
-
 .ny-promo-block::after {
     content: '';
     position: absolute;
@@ -272,139 +116,67 @@
     z-index: 0;
     pointer-events: none;
 }
-
-.ny-garland {
-    position: absolute;
-    top: 0;
-    left: 5%;
-    right: 5%;
-    height: 2px;
-    background: #C79A55;
-    border-radius: 2px;
-    z-index: 5;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-}
-
-.ny-garland::before {
-    content: '';
-    position: absolute;
-    top: -4px; left: 0; right: 0; height: 14px;
-    background-image: 
-        radial-gradient(circle, #FF4D4D 3px, transparent 4px),
-        radial-gradient(circle, #FFD700 3px, transparent 4px),
-        radial-gradient(circle, #4DFF4D 3px, transparent 4px),
-        radial-gradient(circle, #4D9AFF 3px, transparent 4px);
-    background-size: 60px 14px;
-    background-repeat: repeat-x;
-    background-position: 0px 0px, 15px 2px, 30px 0px, 45px 2px;
-    animation: blink 2s infinite alternate;
-    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
-}
-
-@keyframes twinkleBg {
-    0% { opacity: 0.3; filter: drop-shadow(0 0 2px #FFF); }
-    100% { opacity: 0.8; filter: drop-shadow(0 0 8px #E6C994); }
-}
 @keyframes sweepShine {
     0% { left: -100%; }
     20% { left: 200%; }
     100% { left: 200%; }
+}
+
+.ny-content { display: flex; align-items: center; justify-content: space-between; gap: 40px; position: relative; z-index: 2; }
+.ny-text { flex: 1; max-width: 500px; }
+.ny-title { font-size: 32px; font-weight: 800; color: #7E1F3B; margin-bottom: 16px; letter-spacing: -0.03em; }
+.ny-desc { font-size: 16px; line-height: 1.6; color: var(--ink-soft); margin-bottom: 28px; }
+.ny-image-wrap { flex: 0 0 40%; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(54, 28, 31, 0.15); border: 1px solid rgba(199, 154, 85, 0.3); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease; display: block; }
+.ny-image-wrap:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 20px 40px rgba(92, 20, 43, 0.2); }
+.ny-image-wrap img { width: 100%; height: 260px; object-fit: cover; display: block; }
+
+/* ============ ТЕМЫ ОФОРМЛЕНИЯ (РАСТЯЖКИ) ============ */
+.promo-decor { position: absolute; top: 0; left: 5%; right: 5%; height: 2px; z-index: 5; }
+
+.ny-promo-block[data-theme="newyear"] .promo-decor {
+    background: #C79A55; box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.ny-promo-block[data-theme="newyear"] .promo-decor::before {
+    content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 14px;
+    background-image: radial-gradient(circle, #FF4D4D 3px, transparent 4px), radial-gradient(circle, #FFD700 3px, transparent 4px), radial-gradient(circle, #4DFF4D 3px, transparent 4px), radial-gradient(circle, #4D9AFF 3px, transparent 4px);
+    background-size: 60px 14px; background-repeat: repeat-x; background-position: 0px 0px, 15px 2px, 30px 0px, 45px 2px; animation: blink 2s infinite alternate; filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
 }
 @keyframes blink {
     0% { opacity: 0.7; filter: drop-shadow(0 0 3px rgba(255, 215, 0, 0.4)); }
     100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255, 77, 77, 0.9)) drop-shadow(0 0 6px rgba(255, 215, 0, 0.9)); }
 }
 
-.ny-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 40px;
-    position: relative;
-    z-index: 2;
+.ny-promo-block[data-theme="flowers"] .promo-decor {
+    background: #FFB7C5; border-radius: 10px; box-shadow: 0 2px 10px rgba(255,183,197,0.6);
+}
+.ny-promo-block[data-theme="flowers"] .promo-decor::before {
+    content: '🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺 🌸 🌺'; position: absolute; top: -10px; left: 0; right: 0; text-align: center; letter-spacing: 15px; font-size: 16px;
 }
 
-.ny-text {
-    flex: 1;
-    max-width: 500px;
+.ny-promo-block[data-theme="military"] .promo-decor {
+    height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #D49A2A 0 10px, #2B2B2B 10px 20px);
+}
+.ny-promo-block[data-theme="military"] .promo-decor::before {
+    content: '⭐'; position: absolute; left: 50%; top: -12px; transform: translateX(-50%); font-size: 20px; color: #D49A2A; text-shadow: 0 0 5px #000;
 }
 
-.ny-title {
-    font-size: 32px;
-    font-weight: 800;
-    color: #7E1F3B;
-    margin-bottom: 16px;
-    letter-spacing: -0.03em;
+.ny-promo-block[data-theme="summer"] .promo-decor {
+    height: 10px; background: linear-gradient(90deg, #00C9FF 0%, #92FE9D 100%); border-radius: 5px;
 }
-
-.ny-desc {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--ink-soft);
-    margin-bottom: 28px;
+.ny-promo-block[data-theme="summer"] .promo-decor::before {
+    content: '☀️'; position: absolute; left: 50%; top: -15px; transform: translateX(-50%); font-size: 30px; animation: spinSun 10s linear infinite;
 }
-
-.ny-image-wrap {
-    flex: 0 0 40%;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 12px 30px rgba(54, 28, 31, 0.15);
-    border: 1px solid rgba(199, 154, 85, 0.3);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-    display: block;
-}
-
-.ny-image-wrap:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(92, 20, 43, 0.2);
-}
-
-.ny-image-wrap img {
-    width: 100%;
-    height: 260px;
-    object-fit: cover;
-    display: block;
-}
+@keyframes spinSun { 100% { transform: translateX(-50%) rotate(360deg); } }
 
 /* ===== АДАПТИВ ===== */
 @media (max-width: 900px) {
-    .hero-section {
-        padding: 20px 0 20px !important;
-    }
-    .hero-section .container {
-        gap: 15px !important;
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    
-    .hero-card-block {
-        max-width: 280px !important;
-        margin: 0 auto 10px auto !important;
-        padding: 8px !important;
-        transform: none !important;
-        border-radius: 20px !important;
-    }
-    .hero-new-img {
-        max-height: 160px !important;
-        border-radius: 14px !important;
-    }
-    .hero-new-btn {
-        padding: 12px 10px !important;
-        font-size: 12px !important;
-        border-radius: 10px !important;
-    }
-
-    .hero-text-block .btn {
-        padding: 12px 20px !important;
-        font-size: 12px !important;
-        border-radius: 10px !important;
-    }
-
-    .welcome-section {
-        padding: 40px 0 60px;
-        margin-top: 0;
-        border-radius: 30px 30px 0 0;
-    }
+    .hero-section { padding: 20px 0 20px !important; }
+    .hero-section .container { gap: 15px !important; display: flex !important; flex-direction: column !important; }
+    .hero-card-block { max-width: 280px !important; margin: 0 auto 10px auto !important; padding: 8px !important; transform: none !important; border-radius: 20px !important; }
+    .hero-new-img { max-height: 160px !important; border-radius: 14px !important; }
+    .hero-new-btn { padding: 12px 10px !important; font-size: 12px !important; border-radius: 10px !important; }
+    .hero-text-block .btn { padding: 12px 20px !important; font-size: 12px !important; border-radius: 10px !important; }
+    .welcome-section { padding: 40px 0 60px; margin-top: 0; border-radius: 30px 30px 0 0; }
     .welcome-section::before { top: 15px; }
     .welcome-topline { top: 10px; }
     .welcome-item { padding: 26px 0; }
@@ -414,30 +186,16 @@
     .welcome-final { padding: 36px 26px 30px; }
     .welcome-final__quote { font-size: 90px; top: 12px; left: 18px; }
     .welcome-lead { font-size: 16px; margin-bottom: 44px; }
-
-    .ny-section-wrapper {
-        padding: 20px 0 10px !important;
-    }
-    .ny-promo-block {
-        padding: 30px 20px;
-        border-radius: 24px;
-        margin-top: 0;
-    }
-    .ny-content {
-        flex-direction: column-reverse;
-        text-align: center;
-        gap: 24px;
-    }
+    .ny-section-wrapper { padding: 20px 0 10px !important; }
+    .ny-promo-block { padding: 30px 20px; border-radius: 24px; margin-top: 0; }
+    .ny-content { flex-direction: column-reverse; text-align: center; gap: 24px; }
     .ny-text { max-width: 100%; }
     .ny-title { font-size: 24px; margin-bottom: 12px; }
     .ny-desc { font-size: 14px; margin-bottom: 20px; }
     .ny-image-wrap { flex: auto; width: 100%; }
     .ny-image-wrap img { height: 200px; }
 }
-   
 </style>
-
-<link rel="stylesheet" href="mobile-app.css">
 
 <!-- SEO: Микроразметка -->
 <script type="application/ld+json">
@@ -456,155 +214,14 @@
     "postalCode": "660036",
     "addressCountry": "RU"
   },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 56.0105,
-    "longitude": 92.8525
-  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 56.0105, "longitude": 92.8525 },
   "openingHoursSpecification": {
     "@type": "OpeningHoursSpecification",
     "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-    "opens": "09:00",
-    "closes": "22:00"
+    "opens": "09:00", "closes": "22:00"
   },
   "priceRange": "1800-6000 RUB"
 }
-    let hpPhotoData = '';
-let currentHpPromo = null;
-
-async function loadHomePromoAdmin() {
-    const box = document.getElementById('homePromoList');
-    try { currentHpPromo = await apiGet('/api/promo-home'); } catch(e) { currentHpPromo = null; }
-    
-    if (!currentHpPromo) {
-        box.innerHTML = '<div class="admin-empty"><p class="admin-empty__text">Блок на главной выключен. Нажмите "Редактировать", чтобы включить.</p></div>';
-        return;
-    }
-    box.innerHTML = `<div class="admin-row">
-        <div class="admin-row__thumb"><img src="${esc(currentHpPromo.image)}"></div>
-        <div class="admin-row__info">
-            <div class="ar-input ar-input--title">${esc(currentHpPromo.name)}</div>
-            <div class="ar-input ar-input--desc">${esc(currentHpPromo.desc)}</div>
-            <div style="font-size:12px;color:var(--brand)">Стиль: ${currentHpPromo.theme}</div>
-        </div>
-        <div class="admin-row__actions">
-            <button class="ar-btn" type="button" onclick="openHomePromoEditor(true)">✎</button>
-            <button class="ar-btn" type="button" onclick="deleteHomePromo()">×</button>
-        </div>
-    </div>`;
-}
-
-function openHomePromoEditor(isEdit) {
-    const isE = !!isEdit && !!currentHpPromo;
-    document.getElementById('hpTitle').value = isE ? currentHpPromo.name : '';
-    document.getElementById('hpDesc').value = isE ? currentHpPromo.desc : '';
-    document.getElementById('hpTheme').value = isE ? currentHpPromo.theme : 'newyear';
-    document.getElementById('hpBtnText').value = isE ? currentHpPromo.btn_text : 'Смотреть новинки';
-    document.getElementById('hpBtnLink').value = isE ? currentHpPromo.btn_link : 'catalog.html';
-    
-    hpPhotoData = isE ? currentHpPromo.image : '';
-    const prev = document.getElementById('hpPhotoPreview');
-    if (hpPhotoData) {
-        document.getElementById('hpPhotoImg').src = hpPhotoData;
-        prev.style.display = 'block';
-    } else prev.style.display = 'none';
-
-    document.getElementById('hpStatus').textContent = '';
-    document.getElementById('homePromoModal').classList.add('open');
-    document.body.classList.add('modal-open');
-}
-
-function closeHomePromoEditor() {
-    document.getElementById('homePromoModal').classList.remove('open');
-    document.body.classList.remove('modal-open');
-}
-
-function clearHpPhoto() {
-    hpPhotoData = '';
-    document.getElementById('hpImage').value = '';
-    document.getElementById('hpPhotoPreview').style.display = 'none';
-}
-
-// Биндинг фото
-document.getElementById('hpImage')?.addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    compressImage(file).then(dataUrl => {
-        hpPhotoData = dataUrl;
-        document.getElementById('hpPhotoImg').src = dataUrl;
-        document.getElementById('hpPhotoPreview').style.display = 'block';
-    });
-});
-
-async function saveHomePromo() {
-    const name = document.getElementById('hpTitle').value.trim();
-    if (!name) { alert('Введите заголовок'); return; }
-    
-    const btn = document.getElementById('hpBtn');
-    btn.disabled = true; btn.textContent = 'Сохраняем...';
-    
-    try {
-        await apiSend('POST', '/api/promo-home', {
-            name,
-            desc: document.getElementById('hpDesc').value.trim(),
-            image: hpPhotoData,
-            theme: document.getElementById('hpTheme').value,
-            btn_text: document.getElementById('hpBtnText').value.trim(),
-            btn_link: document.getElementById('hpBtnLink').value.trim()
-        });
-        document.getElementById('hpStatus').textContent = 'Сохранено!';
-        document.getElementById('hpStatus').className = 'form-status ok';
-        await loadHomePromoAdmin();
-        setTimeout(closeHomePromoEditor, 1000);
-    } catch(e) {
-        document.getElementById('hpStatus').textContent = 'Ошибка: ' + e.message;
-        document.getElementById('hpStatus').className = 'form-status err';
-    } finally {
-        btn.disabled = false; btn.textContent = 'Сохранить';
-    }
-}
-
-async function deleteHomePromo() {
-    if (!confirm('Выключить блок на главной?')) return;
-    try {
-        await apiSend('DELETE', '/api/promo-home');
-        await loadHomePromoAdmin();
-    } catch(e) { alert('Ошибка'); }
-}
-    async function loadHomePromoFront() {
-    try {
-        const promo = await apiGet('/api/promo-home');
-        if (!promo) return; // Если в базе пусто, блок не показываем
-        
-        const section = document.getElementById('homePromoSection');
-        const block = document.getElementById('homePromoBlock');
-        
-        // Устанавливаем тему
-        block.setAttribute('data-theme', promo.theme || 'none');
-        
-        // Заполняем данные
-        document.getElementById('hpFrontTitle').textContent = promo.name;
-        document.getElementById('hpFrontDesc').textContent = promo.desc;
-        
-        const btn = document.getElementById('hpFrontBtn');
-        btn.textContent = promo.btn_text || 'Подробнее';
-        btn.href = promo.btn_link || '#';
-        
-        const imgLink = document.getElementById('hpFrontImgLink');
-        imgLink.href = promo.btn_link || '#';
-        
-        const img = document.getElementById('hpFrontImg');
-        img.src = promo.image || 'images/logo.png';
-        
-        // Плавное появление
-        section.style.display = 'block';
-        section.classList.add('reveal');
-        setTimeout(() => { section.classList.add('visible'); }, 100);
-    } catch(e) { console.log('Блок главной скрыт'); }
-}
-
-// Запускаем загрузку после загрузки DOM
-document.addEventListener('DOMContentLoaded', loadHomePromoFront);
 </script>
 
 </head>
@@ -645,7 +262,6 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
             <div class="hero-tagline" style="display:inline-flex;align-items:center;gap:10px;padding:8px 15px;background:rgba(255,255,255,.56);border:1px solid rgba(166,141,130,.22);border-radius:999px;font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.18em;text-transform:uppercase;margin-bottom:28px">Красноярск · ручная работа</div>
             <h1 style="font-size:clamp(48px,6.3vw,82px);line-height:.98;margin:0 0 28px;font-weight:800;letter-spacing:-.065em;max-width:700px">Пиньяты, шары<br><span style="color:var(--brand)">и вязаный уют</span></h1>
             
-            <!-- ОБНОВЛЕННЫЙ ТЕКСТ С ВЫДЕЛЕНИЕМ СРОКОВ -->
             <p style="font-size:16px;line-height:1.8;color:var(--ink-soft);max-width:540px;margin:0 0 24px">
                 Авторские изделия ручной работы для дней рождения, семейных праздников и особенных событий в Красноярске.<br>
                 <span style="display:inline-block; margin-top:10px; padding:6px 14px; background:rgba(165, 47, 82, 0.08); color:var(--brand); border-radius:8px; font-weight:800; font-size:14.5px;">⏳ Срок изготовления 2-4 дня. Срочные заказы обсудим индивидуально.</span>
@@ -656,7 +272,6 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
             </div>
         </div>
         
-        <!-- БЛОК С ФОТО 3D.JPG И КНОПКОЙ -->
         <div class="hero-card-block" style="position:relative;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,248,244,.72));border:1px solid rgba(166,141,130,.22);border-radius:34px;box-shadow:0 28px 70px rgba(54,28,31,.12);transform:rotate(2deg)">
             <a href="catalog.html" class="hero-new-link">
                 <img src="images/3d.jpg" alt="Пиньяты 3D ручной работы на заказ в Красноярске" class="hero-new-img">
@@ -668,23 +283,11 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
     </div>
 </section>
 
-<!-- НОВОГОДНЯЯ СЕКЦИЯ С ГИРЛЯНДОЙ -->
-<!-- ДИНАМИЧЕСКИЙ БЛОК ИЗ АДМИНКИ -->
+<!-- ДИНАМИЧЕСКИЙ СЛАЙДЕР (НОВИНКИ / ОБЪЯВЛЕНИЯ) -->
 <section class="ny-section-wrapper" id="homePromoSection" style="display:none; padding: 20px 0 40px; position: relative; z-index: 2;">
     <div class="container">
-        <div class="ny-promo-block" id="homePromoBlock">
-            <div class="promo-decor" id="promoDecor"></div> <!-- Сюда будет ставиться гирлянда/цветочки -->
-            <div class="ny-content">
-                <div class="ny-text">
-                    <h2 class="ny-title" id="hpFrontTitle"></h2>
-                    <p class="ny-desc" id="hpFrontDesc"></p>
-                    <a href="#" id="hpFrontBtn" class="btn btn-primary">Кнопка</a>
-                </div>
-                <a href="#" id="hpFrontImgLink" class="ny-image-wrap">
-                    <img src="" id="hpFrontImg" alt="">
-                </a>
-            </div>
-        </div>
+        <div class="hp-slider" id="hpSlider"></div>
+        <div class="hp-dots" id="hpDots"></div>
     </div>
 </section>
 
@@ -849,47 +452,55 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
                     <span class="admin-tab__label">Акции</span>
                 </button>
                 <button class="admin-tab" data-tab="promo_home" type="button" onclick="switchAdminTab('promo_home')">
-    <span class="admin-tab__icon">🔥</span>
-    <span class="admin-tab__label">Главная</span>
-</button>
+                    <span class="admin-tab__icon">🔥</span>
+                    <span class="admin-tab__label">Главная</span>
+                </button>
                 <button class="admin-tab" data-tab="colors" type="button" onclick="switchAdminTab('colors')">
                     <span class="admin-tab__icon">🎨</span>
                     <span class="admin-tab__label">Цвета</span>
                 </button>
             </div>
 
+            <!-- ТОВАРЫ -->
             <div class="admin-panel-view active" data-view="products">
                 <div class="admin-toolbar">
                     <input class="admin-search" type="search" placeholder="Поиск по названию…" oninput="filterProducts(this.value)">
                     <button class="admin-filter active" type="button" onclick="setStockFilter('all', this)">Все</button>
                     <button class="admin-filter" type="button" onclick="setStockFilter('stock', this)">В наличии</button>
-                   
                 </div>
                 <div id="preview" class="admin-list"></div>
             </div>
 
+            <!-- ЗАЯВКИ -->
             <div class="admin-panel-view" data-view="orders">
                 <div id="ordersList" class="admin-list"></div>
             </div>
 
+            <!-- ОТЗЫВЫ -->
             <div class="admin-panel-view" data-view="reviews">
                 <div style="margin-bottom:14px">
                     <button class="btn btn-soft btn-small" type="button" onclick="openManualReview()">➕ Добавить вручную</button>
                 </div>
                 <div id="adminReviewsList" class="admin-list"></div>
             </div>
+
+            <!-- АКЦИИ (КАТАЛОГ) -->
             <div class="admin-panel-view" data-view="promo">
-    <div class="admin-toolbar">
-        <button class="btn btn-soft btn-small" type="button" onclick="openPromoEditor()">➕ Добавить / изменить акцию</button>
-    </div>
-    <div id="promoList" class="admin-list"></div>
-</div>
+                <div class="admin-toolbar">
+                    <button class="btn btn-soft btn-small" type="button" onclick="openPromoEditor()">➕ Добавить / изменить акцию</button>
+                </div>
+                <div id="promoList" class="admin-list"></div>
+            </div>
+
+            <!-- БЛОКИ НА ГЛАВНОЙ -->
             <div class="admin-panel-view" data-view="promo_home">
-    <div class="admin-toolbar">
-        <button class="btn btn-soft btn-small" type="button" onclick="openHomePromoEditor()">➕ Редактировать блок</button>
-    </div>
-    <div id="homePromoList" class="admin-list"></div>
-</div>
+                <div class="admin-toolbar">
+                    <button class="btn btn-soft btn-small" type="button" onclick="openHomePromoEditor()">➕ Добавить пост на главную</button>
+                </div>
+                <div id="homePromoList" class="admin-list"></div>
+            </div>
+
+            <!-- ЦВЕТА -->
             <div class="admin-panel-view" data-view="colors">
                 <div class="admin-empty">
                     <div class="admin-empty__icon">🎨</div>
@@ -1115,13 +726,65 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
         <div class="form-status" id="manualStatus"></div>
     </div>
 </div>
+
+<!-- МОДАЛКА АКЦИИ (КАТАЛОГ) -->
+<div class="modal-bg" id="promoModal">
+    <div class="modal" role="dialog">
+        <button class="modal-close" onclick="closePromoEditor()" aria-label="Закрыть">×</button>
+        <h2>Акция <span class="accent">в каталоге</span></h2>
+        <p class="modal-sub">Баннер сверху страницы каталога</p>
+        <div class="form-field">
+            <label>Картинка</label>
+            <label class="photo-input-wrap" for="promoImage">
+                <div class="photo-input-icon">📷</div>
+                <div class="photo-input-text">Загрузить фото</div>
+                <input id="promoImage" type="file" accept="image/*">
+            </label>
+            <div class="photo-preview" id="promoPhotoPreview">
+                <img id="promoPhotoImg" alt="">
+                <button type="button" onclick="clearPromoPhoto()">×</button>
+            </div>
+        </div>
+        <div class="form-field">
+            <label for="promoFocal">Фокус картинки</label>
+            <select id="promoFocal">
+                <option value="center">Центр</option>
+                <option value="top">Верх</option>
+                <option value="bottom">Низ</option>
+                <option value="left">Левый край</option>
+                <option value="right">Правый край</option>
+                <option value="top left">Верхний левый</option>
+                <option value="top right">Верхний правый</option>
+                <option value="bottom left">Нижний левый</option>
+                <option value="bottom right">Нижний правый</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="promoTitle">Заголовок *</label>
+            <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
+        </div>
+        <div class="form-field">
+            <label for="promoDesc">Описание / условие</label>
+            <textarea id="promoDesc" placeholder="Например: Скидка 15% на все пиньяты до 31 декабря"></textarea>
+        </div>
+        <div class="form-field">
+            <label for="promoPrice">Цена</label>
+            <input id="promoPrice" type="text" placeholder="Например: 2 500 ₽">
+        </div>
+        <button class="btn btn-primary" id="promoBtn" type="button" onclick="savePromo()">Сохранить акцию</button>
+        <div class="form-status" id="promoStatus"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА БЛОКА НА ГЛАВНОЙ -->
 <div class="modal-bg" id="homePromoModal">
     <div class="modal" role="dialog">
         <button class="modal-close" onclick="closeHomePromoEditor()">×</button>
         <h2>Блок на <span class="accent">главной</span></h2>
+        <p class="modal-sub">Новинки / объявления</p>
         
         <div class="form-field">
-            <label>Картинка (лучше квадратную)</label>
+            <label>Картинка</label>
             <label class="photo-input-wrap" for="hpImage">
                 <div class="photo-input-icon">📷</div>
                 <div class="photo-input-text">Загрузить фото</div>
@@ -1166,55 +829,6 @@ document.addEventListener('DOMContentLoaded', loadHomePromoFront);
         <div class="form-status" id="hpStatus"></div>
     </div>
 </div>
-<!-- МОДАЛКА АКЦИИ — отдельная, НЕ внутри других -->
-<div class="modal-bg" id="promoModal">
-    <div class="modal" role="dialog">
-        <button class="modal-close" onclick="closePromoEditor()" aria-label="Закрыть">×</button>
-        <h2>Акция <span class="accent">в каталоге</span></h2>
-        <p class="modal-sub">Баннер сверху страницы каталога</p>
-
-        <div class="form-field">
-            <label>Картинка</label>
-            <label class="photo-input-wrap" for="promoImage">
-                <div class="photo-input-icon">📷</div>
-                <div class="photo-input-text">Загрузить фото</div>
-                <input id="promoImage" type="file" accept="image/*">
-            </label>
-            <div class="photo-preview" id="promoPhotoPreview">
-                <img id="promoPhotoImg" alt="">
-                <button type="button" onclick="clearPromoPhoto()">×</button>
-            </div>
-        </div>
-                <div class="form-field">
-            <label for="promoFocal">Фокус картинки (что видно в превью)</label>
-            <select id="promoFocal">
-                <option value="center">Центр (по умолчанию)</option>
-                <option value="top">Верх</option>
-                <option value="bottom">Низ</option>
-                <option value="left">Левый край</option>
-                <option value="right">Правый край</option>
-                <option value="top left">Верхний левый</option>
-                <option value="top right">Верхний правый</option>
-                <option value="bottom left">Нижний левый</option>
-                <option value="bottom right">Нижний правый</option>
-            </select>
-        </div>
-        <div class="form-field">
-            <label for="promoTitle">Заголовок *</label>
-            <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
-        </div>
-        <div class="form-field">
-            <label for="promoDesc">Описание / условие</label>
-            <textarea id="promoDesc" placeholder="Например: Скидка 15% на все пиньяты до 31 декабря"></textarea>
-        </div>
-        <div class="form-field">
-            <label for="promoPrice">Цена</label>
-            <input id="promoPrice" type="text" placeholder="Например: 2 500 ₽">
-        </div>
-        <button class="btn btn-primary" id="promoBtn" type="button" onclick="savePromo()">Сохранить акцию</button>
-        <div class="form-status" id="promoStatus"></div>
-    </div>
-</div>
 
 <script src="app.js"></script>
 <script>
@@ -1229,6 +843,15 @@ let adminTab = 'products';
 let productSearch = '';
 let stockFilter = 'all';
 let productPhotoData = '';
+
+// Переменные для акции в каталоге
+let currentPromo = null;
+let catalogPromoPhotoData = '';
+
+// Переменные для блока на главной
+let currentHomePromoList = [];
+let editingHpId = null;
+let hpPhotoData = '';
 
 const MAIN_CATEGORIES = [
     { key: 'pinyaty', label: 'Пиньяты' },
@@ -1260,9 +883,11 @@ function switchAdminTab(tab) {
     document.querySelectorAll('.admin-panel-view').forEach(v => v.classList.toggle('active', v.dataset.view === tab));
     const fab = document.getElementById('adminFab');
     if (fab) fab.classList.toggle('visible', tab === 'products');
+    
     if (tab === 'orders')  renderOrders();
     if (tab === 'reviews') renderAdminReviews();
     if (tab === 'promo')   loadPromoAdmin();
+    if (tab === 'promo_home') loadHomePromoAdmin();
 }
 
 function setStockFilter(type, btn) {
@@ -1292,10 +917,12 @@ function openAddProduct() {
     document.body.classList.add('modal-open');
     setTimeout(() => document.getElementById('productName').focus(), 250);
 }
+
 function closeAddProduct() {
     document.getElementById('addProductModal').classList.remove('open');
     document.body.classList.remove('modal-open');
 }
+
 function clearProductPhoto() {
     productPhotoData = '';
     const p = document.getElementById('productPhotoPreview');
@@ -1308,12 +935,14 @@ function autoGrow(el) {
     el.style.height = 'auto';
     el.style.height = Math.max(el.scrollHeight, 28) + 'px';
 }
+
 function flashRow(id) {
     const row = document.querySelector('.admin-row[data-id="' + id + '"]');
     if (!row) return;
     row.classList.add('admin-row--flash');
     setTimeout(() => row.classList.remove('admin-row--flash'), 900);
 }
+
 async function saveField(id, field, value) {
     const item = cache.find(p => p.id === id);
     if (!item) return;
@@ -1327,6 +956,7 @@ async function saveField(id, field, value) {
         flashRow(id);
     } catch (e) { alert('Не удалось: ' + e.message); await renderCatalog(); }
 }
+
 async function savePriceQuick(id, fromValue) {
     const item = cache.find(p => p.id === id);
     if (!item) return;
@@ -1344,14 +974,11 @@ async function savePriceQuick(id, fromValue) {
 async function saveOldPrice(id, value) {
     const item = cache.find(p => p.id === id);
     if (!item) return;
-
     const oldPrice = String(value || '').replace(/\D/g, '');
-
     try {
         await apiSend('PUT', '/api/products/' + encodeURIComponent(id), {
             old_price: oldPrice ? Number(oldPrice) : null
         });
-
         item.old_price = oldPrice ? Number(oldPrice) : null;
         flashRow(id);
     } catch (e) {
@@ -1371,6 +998,7 @@ async function savePriceRange(id, toValue) {
         item.price = newPrice; flashRow(id);
     } catch (e) { alert('Не удалось: ' + e.message); }
 }
+
 async function savePriceType(id, type) {
     const item = cache.find(p => p.id === id);
     if (!item) return;
@@ -1388,11 +1016,13 @@ function renderPreview() {
     if (!preview) return;
 
     const badge = document.getElementById('tabBadgeProducts');
-    if (badge) { badge.textContent = cache.length; badge.setAttribute('data-count', cache.length); }
+    
+    // Исключаем акции и блоки главной из общего списка товаров
+    let list = cache.filter(p => p.category_main !== '_promo' && p.category_main !== '_promo_home');
+    
+    if (badge) { badge.textContent = list.length; badge.setAttribute('data-count', list.length); }
 
-    let list = cache.slice();
-    if (stockFilter === 'stock')    list = list.filter(p => p.inStock);
-   
+    if (stockFilter === 'stock') list = list.filter(p => p.inStock);
     if (productSearch) list = list.filter(p => (p.name || '').toLowerCase().includes(productSearch));
 
     if (!list.length) {
@@ -1432,7 +1062,6 @@ function renderPreview() {
                 '<textarea class="ar-input ar-input--desc" rows="1" placeholder="Короткое описание" ' +
                     'onblur="saveField(\'' + esc(p.id) + '\',\'desc\',this.value)" oninput="autoGrow(this)">' + esc(p.desc || '') + '</textarea>' +
             '</div>' +
-          
             '<div class="admin-row__price">' +
                 '<div class="ar-price-wrap" title="Текущая цена">' +
                     '<input class="ar-input ar-input--price" type="text" inputmode="numeric" value="' + esc(priceFrom) + '" placeholder="0" ' +
@@ -1444,14 +1073,6 @@ function renderPreview() {
                         'onblur="saveOldPrice(\'' + esc(p.id) + '\', this.value)">' +
                     '<span class="ar-price-cur">₽</span>' +
                 '</div>' +
-                '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
-                    '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
-                    '<option value="fixed"' + (priceType === 'fixed' ? ' selected' : '') + '>фикс</option>' +
-                    '<option value="range"' + (priceType === 'range' ? ' selected' : '') + '>от–до</option>' +
-                '</select>' + priceToWrap +
-            '</div>' +
-
-
                 '<select class="ar-select ar-select--ptype" onchange="savePriceType(\'' + esc(p.id) + '\', this.value)">' +
                     '<option value="from"' + (priceType === 'from' ? ' selected' : '') + '>от</option>' +
                     '<option value="fixed"' + (priceType === 'fixed' ? ' selected' : '') + '>фикс</option>' +
@@ -1473,8 +1094,6 @@ function renderPreview() {
 
     setTimeout(() => preview.querySelectorAll('.ar-input--desc').forEach(ta => autoGrow(ta)), 0);
 }
-
-function toggleCollapsible() { /* отключено */ }
 
 function updatePricePreview() {
     const raw = document.getElementById('productPrice').value;
@@ -1499,133 +1118,7 @@ function onMainCategoryChange() {
     if (main === 'knit') label.textContent = 'Тип вязаного';
     else label.textContent = 'Подкатегория';
 }
-/* ================= АКЦИЯ (PROMO BANNER) ================= */
-let currentPromo = null;
 
-async function loadPromoAdmin() {
-    const box = document.getElementById('promoList');
-    if (!box) return;
-
-    try { currentPromo = await apiGet('/api/promo'); }
-    catch (e) { currentPromo = null; }
-
-    if (!currentPromo) {
-        box.innerHTML =
-            '<div class="admin-empty">' +
-                '<div class="admin-empty__icon">🎁</div>' +
-                '<p class="admin-empty__text">Акций пока нет. Добавьте баннер, который будет показан в каталоге сверху.</p>' +
-            '</div>';
-        return;
-    }
-
-    const img = currentPromo.image
-        ? '<img src="' + esc(currentPromo.image) + '" alt="">'
-        : '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:28px;">🎁</div>';
-
-    box.innerHTML =
-        '<div class="admin-row">' +
-            '<div class="admin-row__thumb">' + img + '</div>' +
-            '<div class="admin-row__info">' +
-                '<div class="ar-input ar-input--title">' + esc(currentPromo.name || '') + '</div>' +
-                '<div class="ar-input ar-input--desc">' + esc(currentPromo.desc || '') + '</div>' +
-                (currentPromo.price
-                    ? '<div style="font-weight:700;color:var(--brand)">' + esc(currentPromo.price) + '</div>'
-                    : '') +
-            '</div>' +
-            '<div class="admin-row__actions">' +
-                '<button class="ar-btn" type="button" title="Редактировать" onclick="openPromoEditor(true)">✎</button>' +
-                '<button class="ar-btn" type="button" title="Удалить" onclick="deletePromo()">×</button>' +
-            '</div>' +
-        '</div>';
-}
-
-function openPromoEditor(isEdit) {
-    const isEditMode = !!isEdit && !!currentPromo;
-
-    document.getElementById('promoTitle').value = isEditMode ? (currentPromo.name || '') : '';
-    document.getElementById('promoDesc').value  = isEditMode ? (currentPromo.desc || '') : '';
-    document.getElementById('promoPrice').value = isEditMode ? (currentPromo.price || '') : '';
-
-     // НОВАЯ СТРОКА:
-    document.getElementById('promoFocal').value = isEditMode ? (currentPromo.focal_point || 'center') : 'center';
-    promoPhotoData = isEditMode ? (currentPromo.image || '') : '';
-
-    const prev = document.getElementById('promoPhotoPreview');
-    const img  = document.getElementById('promoPhotoImg');
-    if (promoPhotoData) {
-        img.src = promoPhotoData;
-        prev.style.display = 'block';
-    } else {
-        prev.style.display = 'none';
-    }
-
-    const statusEl = document.getElementById('promoStatus');
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-
-    document.getElementById('promoModal').classList.add('open');
-    document.body.classList.add('modal-open');
-    setTimeout(() => document.getElementById('promoTitle').focus(), 200);
-}
-
-function closePromoEditor() {
-    document.getElementById('promoModal').classList.remove('open');
-    document.body.classList.remove('modal-open');
-}
-
-function clearPromoPhoto() {
-    promoPhotoData = '';
-    const input = document.getElementById('promoImage');
-    if (input) input.value = '';
-    const prev = document.getElementById('promoPhotoPreview');
-    if (prev) prev.style.display = 'none';
-}
-
-async function savePromo() {
-    const name    = document.getElementById('promoTitle').value.trim();
-    const desc    = document.getElementById('promoDesc').value.trim();
-    const price   = document.getElementById('promoPrice').value.trim();
-    const focal_point = document.getElementById('promoFocal').value; // НОВОЕ
-    const statusEl = document.getElementById('promoStatus');
-    const btn      = document.getElementById('promoBtn');
-
-    if (!name) {
-        statusEl.textContent = 'Введите заголовок акции.';
-        statusEl.className = 'form-status err';
-        return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Сохраняем…';
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-
-    try {
-        await apiSend('POST', '/api/promo', {
-            name, desc, price, image: promoPhotoData
-        });
-        statusEl.textContent = 'Акция сохранена.';
-        statusEl.className = 'form-status ok';
-        await loadPromoAdmin();
-        setTimeout(closePromoEditor, 1200);
-    } catch (e) {
-        statusEl.textContent = e.message || 'Не удалось сохранить.';
-        statusEl.className = 'form-status err';
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'Сохранить акцию';
-    }
-}
-
-async function deletePromo() {
-    if (!confirm('Удалить акцию из каталога?')) return;
-    try {
-        await apiSend('DELETE', '/api/promo');
-        await loadPromoAdmin();
-    } catch (e) {
-        alert('Не удалось удалить: ' + e.message);
-    }
-}
 async function toggleAdmin() {
     try { const s = await apiGet('/api/session'); isAdmin = !!s.authed; } catch (e) { isAdmin = false; }
     if (!isAdmin) {
@@ -1645,8 +1138,9 @@ function showAdmin() {
     renderPreview();
     renderOrders();
     renderAdminReviews();
-    updatePricePreview();
     loadPromoAdmin();
+    loadHomePromoAdmin();
+    updatePricePreview();
     smoothScrollTo(p);
 }
 
@@ -1724,31 +1218,27 @@ async function renderOrders() {
     const badge = document.getElementById('tabBadgeOrders');
     if (badge) { badge.textContent = ordersCache.length; badge.setAttribute('data-count', ordersCache.length); }
     if (!ordersCache.length) {
-        box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">📩</div><p class="admin-empty__text">Пока заявок нет</p></div>';
+        box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">📩</div><p class="admin-empty__text">Заявок пока нет.</p></div>';
         return;
     }
-    box.innerHTML = ordersCache.map(o => {
-        const d = o.createdAt ? new Date(o.createdAt).toLocaleString('ru-RU') : '';
-        return '<div class="admin-row" style="grid-template-columns:1fr auto;gap:14px;padding:16px">' +
-            '<div class="admin-row__info" style="gap:6px">' +
-                '<div style="font-weight:800;font-size:15px;color:var(--ink)">' + esc(o.name) + '</div>' +
-                '<div style="font-size:12px;color:var(--mute)">' + esc(d) + '</div>' +
-                '<div style="font-size:13px;margin-top:6px"><a href="tel:' + esc(o.phone) + '" style="color:var(--brand);font-weight:700">' + esc(o.phone) + '</a></div>' +
-                (o.product ? '<div style="font-size:13px;color:var(--ink-soft)">🎁 ' + esc(o.product) + '</div>' : '') +
-                (o.orderDate ? '<div style="font-size:12.5px;color:var(--mute)">📅 ' + esc(o.orderDate) + '</div>' : '') +
-                (o.comment ? '<div style="font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:4px">' + esc(o.comment) + '</div>' : '') +
-            '</div>' +
-            '<div class="admin-row__actions">' +
-                '<button class="ar-btn" type="button" title="Удалить" onclick="deleteOrder(\'' + esc(o.id) + '\')">×</button>' +
-            '</div>' +
-        '</div>';
-    }).join('');
+    box.innerHTML = ordersCache.map(o => `
+        <div class="admin-row">
+            <div class="admin-row__info">
+                <div class="ar-input ar-input--title">${esc(o.name)} · ${esc(o.phone)}</div>
+                <div class="ar-input ar-input--desc">${esc(o.product || '')} ${esc(o.orderDate || '')}</div>
+                <div style="font-size:12px;color:var(--mute)">${esc(o.comment || '')}</div>
+            </div>
+            <div class="admin-row__actions">
+                <button class="ar-btn" type="button" onclick="deleteOrder('${o.id}')">×</button>
+            </div>
+        </div>
+    `).join('');
 }
 
 async function deleteOrder(id) {
     if (!confirm('Удалить заявку?')) return;
-    try { await apiSend('DELETE', '/api/orders/' + encodeURIComponent(id)); await renderOrders(); }
-    catch (e) { alert('Не удалось удалить: ' + e.message); }
+    try { await apiSend('DELETE', '/api/orders/' + id); await renderOrders(); }
+    catch (e) { alert('Ошибка'); }
 }
 
 async function renderAdminReviews() {
@@ -1758,52 +1248,13 @@ async function renderAdminReviews() {
     const badge = document.getElementById('tabBadgeReviews');
     if (badge) { badge.textContent = adminReviewsCache.length; badge.setAttribute('data-count', adminReviewsCache.length); }
     if (!adminReviewsCache.length) {
-        box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">⭐</div><p class="admin-empty__text">Отзывов пока нет</p></div>';
+        box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">⭐</div><p class="admin-empty__text">Отзывов пока нет.</p></div>';
         return;
     }
     box.innerHTML = adminReviewsCache.map(r => renderReviewCard(r, true)).join('');
 }
 
-async function approveReview(id) {
-    try { await apiSend('PUT', '/api/reviews/' + encodeURIComponent(id), { status: 'approved' }); await renderAdminReviews(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
-}
-async function hideReview(id) {
-    try { await apiSend('PUT', '/api/reviews/' + encodeURIComponent(id), { status: 'pending' }); await renderAdminReviews(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
-}
-async function deleteReview(id) {
-    if (!confirm('Удалить отзыв?')) return;
-    try { await apiSend('DELETE', '/api/reviews/' + encodeURIComponent(id)); await renderAdminReviews(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
-}
-
-    
-async function editReview(id) {
-    const item = adminReviewsCache.find(r => r.id === id);
-    if (!item) return;
-    const newName = prompt('Имя:', item.name); if (newName === null) return;
-    const newText = prompt('Текст отзыва:', item.text); if (newText === null) return;
-    const newRating = prompt('Оценка (1-5):', item.rating); if (newRating === null) return;
-    const newSource = prompt('Источник (site / vk / instagram / whatsapp / other):', item.source); if (newSource === null) return;
-    const r = parseInt(newRating, 10);
-    if (isNaN(r) || r < 1 || r > 5) { alert('Оценка должна быть от 1 до 5'); return; }
-    try {
-        await apiSend('PUT', '/api/reviews/' + encodeURIComponent(id), {
-            name: newName.trim(), text: newText.trim(), rating: r, source: newSource.trim()
-        });
-        await renderAdminReviews();
-    } catch (e) { alert('Не удалось сохранить: ' + e.message); }
-}
-
-function setManualRating(v) {
-    manualRating = v;
-    document.querySelectorAll('#manualStars .star-btn').forEach((b, i) => b.classList.toggle('active', (i + 1) <= v));
-}
 function openManualReview() {
-    document.getElementById('manualStatus').textContent = '';
-    document.getElementById('manualStatus').className = 'form-status';
-    setManualRating(5);
     document.getElementById('manualReviewModal').classList.add('open');
     document.body.classList.add('modal-open');
 }
@@ -1816,103 +1267,328 @@ function clearManualPhoto() {
     document.getElementById('manualPhoto').value = '';
     document.getElementById('manualPhotoPreview').style.display = 'none';
 }
+function setManualRating(v) {
+    manualRating = v;
+    document.querySelectorAll('#manualStars .star-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.getAttribute('data-star'), 10) <= v);
+    });
+}
 async function submitManualReview() {
-    const source = document.getElementById('manualSource').value;
     const name = document.getElementById('manualName').value.trim();
     const text = document.getElementById('manualText').value.trim();
-    const statusEl = document.getElementById('manualStatus');
+    const source = document.getElementById('manualSource').value;
+    if (!name || !text) { alert('Заполните имя и текст'); return; }
     const btn = document.getElementById('manualBtn');
-    if (!name || !text) { statusEl.textContent = 'Заполните имя и текст.'; statusEl.className = 'form-status err'; return; }
-    btn.disabled = true; btn.textContent = 'Публикуем…';
+    btn.disabled = true; btn.textContent = '...';
     try {
-        await apiSend('POST', '/api/reviews', { name, text, rating: manualRating, photo: manualPhotoData, source });
-        const list = await apiGet('/api/admin/reviews');
-        const found = list.find(r => r.name === name && r.text === text && r.source === source);
-        if (found && found.status === 'pending') {
-            await apiSend('PUT', '/api/reviews/' + encodeURIComponent(found.id), { status: 'approved' });
-        }
-        statusEl.textContent = 'Опубликовано!';
-        statusEl.className = 'form-status ok';
-        document.getElementById('manualName').value = '';
-        document.getElementById('manualText').value = '';
-        clearManualPhoto();
+        await apiSend('POST', '/api/reviews', {
+            name, text, source, rating: manualRating, photo: manualPhotoData
+        });
+        closeManualReview();
         await renderAdminReviews();
-        setTimeout(closeManualReview, 1500);
-    } catch (e) {
-        statusEl.textContent = e.message || 'Ошибка';
-        statusEl.className = 'form-status err';
-    } finally { btn.disabled = false; btn.textContent = 'Опубликовать'; }
+    } catch (e) { alert('Ошибка: ' + e.message); }
+    finally { btn.disabled = false; btn.textContent = 'Опубликовать'; }
 }
 
-function bindPhotoInput(inputId, previewId, imgId, setter) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    input.addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        compressImage(file).then(dataUrl => {
-            setter(dataUrl);
-            document.getElementById(imgId).src = dataUrl;
-            document.getElementById(previewId).style.display = 'block';
-        }).catch(() => alert('Не удалось обработать фото'));
+async function approveReview(id) {
+    try { await apiSend('PUT', '/api/reviews/' + id, { status: 'approved' }); await renderAdminReviews(); } catch (e) { alert('Ошибка'); }
+}
+async function hideReview(id) {
+    try { await apiSend('PUT', '/api/reviews/' + id, { status: 'hidden' }); await renderAdminReviews(); } catch (e) { alert('Ошибка'); }
+}
+async function deleteReview(id) {
+    if (!confirm('Удалить отзыв?')) return;
+    try { await apiSend('DELETE', '/api/reviews/' + id); await renderAdminReviews(); } catch (e) { alert('Ошибка'); }
+}
+
+/* ================= АКЦИИ В КАТАЛОГЕ ================= */
+async function loadPromoAdmin() {
+    const box = document.getElementById('promoList');
+    if (!box) return;
+    try { currentPromo = await apiGet('/api/promo'); } catch (e) { currentPromo = null; }
+    if (!currentPromo) {
+        box.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon">🎁</div><p class="admin-empty__text">Акций пока нет.</p></div>';
+        return;
+    }
+    const img = currentPromo.image ? `<img src="${esc(currentPromo.image)}" alt="">` : '<div style="font-size:28px;">🎁</div>';
+    box.innerHTML = `<div class="admin-row">
+        <div class="admin-row__thumb">${img}</div>
+        <div class="admin-row__info">
+            <div class="ar-input ar-input--title">${esc(currentPromo.name || '')}</div>
+            <div class="ar-input ar-input--desc">${esc(currentPromo.desc || '')}</div>
+            ${currentPromo.price ? '<div style="font-weight:700;color:var(--brand)">' + esc(currentPromo.price) + '</div>' : ''}
+        </div>
+        <div class="admin-row__actions">
+            <button class="ar-btn" type="button" onclick="openPromoEditor(true)">✎</button>
+            <button class="ar-btn" type="button" onclick="deletePromo()">×</button>
+        </div>
+    </div>`;
+}
+
+function openPromoEditor(isEdit) {
+    const isE = !!isEdit && !!currentPromo;
+    document.getElementById('promoTitle').value = isE ? (currentPromo.name || '') : '';
+    document.getElementById('promoDesc').value  = isE ? (currentPromo.desc || '') : '';
+    document.getElementById('promoPrice').value = isE ? (currentPromo.price || '') : '';
+    document.getElementById('promoFocal').value = isE ? (currentPromo.focal_point || 'center') : 'center';
+    catalogPromoPhotoData = isE ? (currentPromo.image || '') : '';
+
+    const prev = document.getElementById('promoPhotoPreview');
+    const img  = document.getElementById('promoPhotoImg');
+    if (catalogPromoPhotoData) { img.src = catalogPromoPhotoData; prev.style.display = 'block'; }
+    else { prev.style.display = 'none'; }
+
+    document.getElementById('promoStatus').textContent = '';
+    document.getElementById('promoModal').classList.add('open');
+    document.body.classList.add('modal-open');
+}
+
+function closePromoEditor() {
+    document.getElementById('promoModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+}
+
+function clearPromoPhoto() {
+    catalogPromoPhotoData = '';
+    document.getElementById('promoImage').value = '';
+    document.getElementById('promoPhotoPreview').style.display = 'none';
+}
+
+async function savePromo() {
+    const name = document.getElementById('promoTitle').value.trim();
+    if (!name) { alert('Введите заголовок.'); return; }
+    const btn = document.getElementById('promoBtn');
+    btn.disabled = true; btn.textContent = '...';
+    try {
+        await apiSend('POST', '/api/promo', {
+            name,
+            desc: document.getElementById('promoDesc').value.trim(),
+            price: document.getElementById('promoPrice').value.trim(),
+            image: catalogPromoPhotoData,
+            focal_point: document.getElementById('promoFocal').value
+        });
+        await loadPromoAdmin();
+        closePromoEditor();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+    finally { btn.disabled = false; btn.textContent = 'Сохранить акцию'; }
+}
+
+async function deletePromo() {
+    if (!confirm('Удалить акцию?')) return;
+    try { await apiSend('DELETE', '/api/promo'); await loadPromoAdmin(); } catch (e) { alert('Ошибка'); }
+}
+
+/* ================= БЛОКИ НА ГЛАВНОЙ ================= */
+async function loadHomePromoAdmin() {
+    const box = document.getElementById('homePromoList');
+    if (!box) return;
+    try { currentHomePromoList = await apiGet('/api/promo-home'); } catch(e) { currentHomePromoList = []; }
+    
+    if (!currentHomePromoList || !currentHomePromoList.length) {
+        box.innerHTML = '<div class="admin-empty"><p class="admin-empty__text">Блоков пока нет. Добавьте первый!</p></div>';
+        return;
+    }
+    
+    box.innerHTML = currentHomePromoList.map(p => `
+    <div class="admin-row">
+        <div class="admin-row__thumb"><img src="${esc(p.image)}"></div>
+        <div class="admin-row__info">
+            <div class="ar-input ar-input--title">${esc(p.name)}</div>
+            <div class="ar-input ar-input--desc">${esc(p.desc)}</div>
+            <div style="font-size:12px;color:var(--brand)">Тема: ${p.theme}</div>
+        </div>
+        <div class="admin-row__actions">
+            <button class="ar-btn" type="button" onclick="editHomePromo('${p.id}')">✎</button>
+            <button class="ar-btn" type="button" onclick="deleteHomePromo('${p.id}')">×</button>
+        </div>
+    </div>`).join('');
+}
+
+function openHomePromoEditor() {
+    editingHpId = null;
+    document.getElementById('hpTitle').value = '';
+    document.getElementById('hpDesc').value = '';
+    document.getElementById('hpTheme').value = 'newyear';
+    document.getElementById('hpBtnText').value = 'Смотреть новинки';
+    document.getElementById('hpBtnLink').value = 'catalog.html';
+    hpPhotoData = '';
+    document.getElementById('hpPhotoPreview').style.display = 'none';
+    document.getElementById('homePromoModal').classList.add('open');
+    document.body.classList.add('modal-open');
+}
+
+function editHomePromo(id) {
+    const p = currentHomePromoList.find(x => x.id === id);
+    if (!p) return;
+    editingHpId = p.id;
+    document.getElementById('hpTitle').value = p.name || '';
+    document.getElementById('hpDesc').value = p.desc || '';
+    document.getElementById('hpTheme').value = p.theme || 'newyear';
+    document.getElementById('hpBtnText').value = p.btn_text || '';
+    document.getElementById('hpBtnLink').value = p.btn_link || 'catalog.html';
+    hpPhotoData = p.image || '';
+    
+    if (hpPhotoData) {
+        document.getElementById('hpPhotoImg').src = hpPhotoData;
+        document.getElementById('hpPhotoPreview').style.display = 'block';
+    } else {
+        document.getElementById('hpPhotoPreview').style.display = 'none';
+    }
+    document.getElementById('homePromoModal').classList.add('open');
+    document.body.classList.add('modal-open');
+}
+
+function closeHomePromoEditor() {
+    document.getElementById('homePromoModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+}
+
+function clearHpPhoto() {
+    hpPhotoData = '';
+    document.getElementById('hpImage').value = '';
+    document.getElementById('hpPhotoPreview').style.display = 'none';
+}
+
+async function saveHomePromo() {
+    const name = document.getElementById('hpTitle').value.trim();
+    if (!name) { alert('Введите заголовок'); return; }
+    
+    const btn = document.getElementById('hpBtn');
+    btn.disabled = true; btn.textContent = 'Сохраняем...';
+    
+    try {
+        await apiSend('POST', '/api/promo-home', {
+            id: editingHpId,
+            name,
+            desc: document.getElementById('hpDesc').value.trim(),
+            image: hpPhotoData,
+            theme: document.getElementById('hpTheme').value,
+            btn_text: document.getElementById('hpBtnText').value.trim(),
+            btn_link: document.getElementById('hpBtnLink').value.trim()
+        });
+        document.getElementById('hpStatus').textContent = 'Сохранено!';
+        document.getElementById('hpStatus').className = 'form-status ok';
+        await loadHomePromoAdmin();
+        setTimeout(closeHomePromoEditor, 1000);
+    } catch(e) {
+        document.getElementById('hpStatus').textContent = 'Ошибка: ' + e.message;
+        document.getElementById('hpStatus').className = 'form-status err';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Сохранить';
+    }
+}
+
+async function deleteHomePromo(id) {
+    if (!confirm('Удалить этот пост?')) return;
+    try {
+        await apiSend('DELETE', '/api/promo-home?id=' + id);
+        await loadHomePromoAdmin();
+    } catch(e) { alert('Ошибка'); }
+}
+
+/* ================= ФРОНТЕНД ГЛАВНОЙ (СЛАЙДЕР) ================= */
+async function loadHomePromoFront() {
+    const section = document.getElementById('homePromoSection');
+    const slider = document.getElementById('hpSlider');
+    const dots = document.getElementById('hpDots');
+    
+    let posts = [];
+    try { posts = await apiGet('/api/promo-home'); } catch(e) { posts = []; }
+    
+    // Если постов нет — блок скрыт
+    if (!posts || !posts.length) {
+        if(section) section.style.display = 'none';
+        return;
+    }
+    
+    if(slider) {
+        slider.innerHTML = posts.map(p => `
+            <div class="hp-slide">
+                <div class="ny-promo-block" data-theme="${esc(p.theme || 'none')}">
+                    <div class="promo-decor"></div>
+                    <div class="ny-content">
+                        <div class="ny-text">
+                            <h2 class="ny-title">${esc(p.name)}</h2>
+                            <p class="ny-desc">${esc(p.desc)}</p>
+                            ${p.btn_text ? `<a href="${esc(p.btn_link || '#')}" class="btn btn-primary">${esc(p.btn_text)}</a>` : ''}
+                        </div>
+                        <a href="${esc(p.btn_link || '#')}" class="ny-image-wrap">
+                            <img src="${esc(p.image)}" alt="">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    if (posts.length > 1 && dots) {
+        dots.innerHTML = posts.map((_, i) => `<button class="hp-dot ${i===0?'active':''}" onclick="scrollToSlide(${i})"></button>`).join('');
+        slider.addEventListener('scroll', () => {
+            const idx = Math.round(slider.scrollLeft / slider.offsetWidth);
+            document.querySelectorAll('.hp-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+        });
+    } else if (dots) {
+        dots.innerHTML = '';
+    }
+    
+    if(section) section.style.display = 'block';
+}
+
+function scrollToSlide(idx) {
+    const slider = document.getElementById('hpSlider');
+    if(slider) slider.scrollTo({ left: idx * slider.offsetWidth, behavior: 'smooth' });
+}
+
+// Биндинги для загрузки фото (Акции в каталоге и Посты на главной)
+document.getElementById('promoImage')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file).then(dataUrl => {
+        catalogPromoPhotoData = dataUrl;
+        document.getElementById('promoPhotoImg').src = dataUrl;
+        document.getElementById('promoPhotoPreview').style.display = 'block';
     });
-}
-
-document.getElementById('productPrice').addEventListener('input', updatePricePreview);
-document.getElementById('productPriceTo').addEventListener('input', updatePricePreview);
-document.getElementById('productPriceType').addEventListener('change', updatePricePreview);
-
-document.getElementById('addProductModal').addEventListener('click', function (e) { if (e.target === this) closeAddProduct(); });
-document.getElementById('manualReviewModal').addEventListener('click', function (e) { if (e.target === this) closeManualReview(); });
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeAddProduct(); closeManualReview(); }
 });
 
-bindPhotoInput('manualPhoto', 'manualPhotoPreview', 'manualPhotoImg', v => manualPhotoData = v);
-bindPhotoInput('productImage', 'productPhotoPreview', 'productPhotoImg', v => productPhotoData = v);
-
-(function bindPriceTypeToggle() {
-    const sel = document.getElementById('productPriceType');
-    const toEl = document.getElementById('productPriceTo');
-    if (!sel || !toEl) return;
-    sel.addEventListener('change', () => {
-        toEl.style.display = (sel.value === 'range') ? 'block' : 'none';
+document.getElementById('hpImage')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file).then(dataUrl => {
+        hpPhotoData = dataUrl;
+        document.getElementById('hpPhotoImg').src = dataUrl;
+        document.getElementById('hpPhotoPreview').style.display = 'block';
     });
-})();
+});
 
-onMainCategoryChange();
-renderCatalog();
-
-(function initParallax() {
-    const heroSection = document.querySelector('.hero-section');
-    if (!heroSection) return;
-    const heroCard = heroSection.querySelector('.hero-card-block');
-    const heroText = heroSection.querySelector('.hero-text-block');
-    function onScroll() {
-        const rect = heroSection.getBoundingClientRect();
-        const vh = window.innerHeight;
-        if (rect.bottom < 0) return;
-        if (rect.top > vh) return;
-        const scrolled = Math.max(0, -rect.top);
-        const totalScrollable = rect.height;
-        const progress = Math.min(1, scrolled / totalScrollable);
-        if (heroCard) {
-            const rotate = 2 - progress * 2;
-            const scale = 1 - progress * 0.06;
-            const translate = progress * 30;
-            heroCard.style.transform = 'rotate(' + rotate + 'deg) scale(' + scale + ') translateY(' + translate + 'px)';
-            heroCard.style.opacity = String(1 - progress * 0.25);
-        }
-        if (heroText) {
-            heroText.style.transform = 'translateY(' + (-progress * 40) + 'px)';
-            heroText.style.opacity = String(1 - progress * 0.4);
-        }
+document.addEventListener('DOMContentLoaded', () => {
+    loadHomePromoFront();
+    // Биндинг фото для нового товара
+    const productImageInput = document.getElementById('productImage');
+    if (productImageInput) {
+        productImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file).then(dataUrl => {
+                productPhotoData = dataUrl;
+                document.getElementById('productPhotoImg').src = dataUrl;
+                document.getElementById('productPhotoPreview').style.display = 'block';
+            });
+        });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
-})();
+    // Биндинг фото для ручного отзыва
+    const manualPhotoInput = document.getElementById('manualPhoto');
+    if (manualPhotoInput) {
+        manualPhotoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file).then(dataUrl => {
+                manualPhotoData = dataUrl;
+                document.getElementById('manualPhotoImg').src = dataUrl;
+                document.getElementById('manualPhotoPreview').style.display = 'block';
+            });
+        });
+    }
+});
 </script>
-<script src="mobile-app.js" defer></script>
 </body>
 </html>
