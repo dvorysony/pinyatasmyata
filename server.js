@@ -333,20 +333,21 @@ if (imgMatch && req.method === 'GET') {
     /* =========================================================
    БЛОК НА ГЛАВНОЙ СТРАНИЦЕ (НОВИНКИ / ОБЪЯВЛЕНИЕ)
    ========================================================= */
+/* БЛОКИ НА ГЛАВНОЙ (МНОЖЕСТВЕННЫЕ) */
 if (pathname === '/api/promo-home' && req.method === 'GET') {
     try {
-        const { data } = await supabase.from('products').select('*').eq('category_main', '_promo_home').limit(1);
-        if (!data || !data.length) return send(res, 200, null);
-        const p = data[0];
-        return send(res, 200, {
+        const { data } = await supabase.from('products').select('*').eq('category_main', '_promo_home').order('id', { ascending: true });
+        if (!data) return send(res, 200, []);
+        const list = data.map(p => ({
             id: String(p.id),
             name: p.name || '',
             desc: p.descr || '',
             image: p.image || '',
-            theme: p.category_sub || 'newyear', // Тема
-            btn_text: p.price || 'Смотреть новинки', // Текст кнопки
-            btn_link: p.button || 'catalog.html' // Ссылка
-        });
+            theme: p.category_sub || 'newyear',
+            btn_text: p.price || 'Смотреть новинки',
+            btn_link: p.button || 'catalog.html'
+        }));
+        return send(res, 200, list);
     } catch (e) { return send(res, 500, { error: e.message }); }
 }
 
@@ -354,33 +355,38 @@ if (pathname === '/api/promo-home' && req.method === 'POST') {
     if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
     try {
         const body = JSON.parse(await readBody(req));
+        const id = body.id; // Если есть ID — обновляем
         const name = String(body.name || '').slice(0, 200);
         const descr = String(body.desc || '').slice(0, 1000);
         const image = body.image || '';
         const category_sub = String(body.theme || 'newyear').slice(0, 30);
-        const price = String(body.btn_text || '').slice(0, 100); // Текст кнопки
-        const button = String(body.btn_link || 'catalog.html').slice(0, 255); // Ссылка
+        const price = String(body.btn_text || '').slice(0, 100);
+        const button = String(body.btn_link || 'catalog.html').slice(0, 255);
 
         if (!name) return send(res, 400, { error: 'Нужен заголовок' });
 
-        const { data: existing } = await supabase.from('products').select('id').eq('category_main', '_promo_home').limit(1);
-
-        if (existing && existing.length) {
-            await supabase.from('products').update({ name, descr, image, category_sub, price, button }).eq('id', existing[0].id);
+        if (id) {
+            await supabase.from('products').update({ name, descr, image, category_sub, price, button }).eq('id', id);
             return send(res, 200, { ok: true });
         } else {
-            await supabase.from('products').insert({
+            const { data, error } = await supabase.from('products').insert({
                 name, descr, image, category_sub, price, button,
                 category_main: '_promo_home', category: 'promo', in_stock: false
-            });
-            return send(res, 200, { ok: true });
+            }).select().single();
+            if (error) return send(res, 500, { error: error.message });
+            return send(res, 200, { ok: true, id: String(data.id) });
         }
     } catch (e) { return send(res, 400, { error: 'Bad request' }); }
 }
 
 if (pathname === '/api/promo-home' && req.method === 'DELETE') {
     if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
-    await supabase.from('products').delete().eq('category_main', '_promo_home');
+    const id = url.searchParams.get('id');
+    if (id) {
+        await supabase.from('products').delete().eq('id', id);
+    } else {
+        await supabase.from('products').delete().eq('category_main', '_promo_home');
+    }
     return send(res, 200, { ok: true });
 }
     /* ТОВАРЫ */
