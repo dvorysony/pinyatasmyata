@@ -620,13 +620,17 @@ function productHTML(p, i, badge) {
         ? renderDiscountPrice(p.price, p.old_price)
         : `<div class="price">${esc(p.price || 'по запросу')}</div>`;
 
+    // Экранируем кавычки в названии, чтобы не было ошибки JS
+    const safeName = esc(p.name).replace(/'/g, "\\'");
+
     return `<article class="product ${delay}" style="position:relative;cursor:pointer;" onclick="openLightbox(${i})">
         ${badgeHTML}
         ${media}
         <div class="product-info">
             <h3>${esc(p.name)}</h3>
             ${priceHTML}
-            <button class="btn" type="button" data-product="${esc(p.name)}" onclick="event.stopPropagation()">Заказать</button>
+            <!-- ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ: вызов формы напрямую + остановка клика -->
+            <button class="btn" type="button" onclick="event.stopPropagation(); openOrderFor('${safeName}')">Заказать</button>
         </div>
     </article>`;
 }
