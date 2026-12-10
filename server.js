@@ -235,13 +235,14 @@ if (pathname === '/api/promo' && req.method === 'GET') {
 
         const p = data[0];
 
-        return send(res, 200, {
+            return send(res, 200, {
             id: String(p.id),
             name: p.name || '',
             desc: p.descr || '',
             price: p.price || '',
             old_price: p.old_price ?? null,
-            image: p.image || ''
+            image: p.image || '',
+            focal_point: p.button || 'center' // Читаем сохраненный фокус
         });
 
     } catch (e) {
@@ -258,44 +259,31 @@ if (pathname === '/api/promo' && req.method === 'POST') {
         const descr = String(body.desc  || '').slice(0, 1000);
         const price = String(body.price || '').slice(0, 100);
         const image = body.image || '';
+        const focal_point = String(body.focal_point || 'center').slice(0, 20); // НОВОЕ
 
         if (!name) return send(res, 400, { error: 'Нужен заголовок' });
 
-        /* Проверяем, есть ли уже акция */
         const { data: existing, error: err1 } = await supabase
-            .from('products')
-            .select('id')
-            .eq('category_main', '_promo')
-            .limit(1);
+            .from('products').select('id').eq('category_main', '_promo').limit(1);
 
         if (err1) return send(res, 500, { error: err1.message });
 
         if (existing && existing.length) {
-            /* Обновляем существующую */
             const { error } = await supabase
                 .from('products')
-                .update({ name, descr, price, image })
+                .update({ name, descr, price, image, button: focal_point }) // Сохраняем фокус
                 .eq('id', existing[0].id);
             if (error) return send(res, 500, { error: error.message });
             return send(res, 200, { ok: true, id: String(existing[0].id) });
         }
 
-        /* Создаём новую */
         const { data, error } = await supabase
             .from('products')
             .insert({
-                name,
-                descr,
-                price,
-                image,
-                category_main: '_promo',
-                category_sub: 'promo',
-                category: 'promo',
-                button: 'Написать',
-                in_stock: false
-            })
-            .select()
-            .single();
+                name, descr, price, image,
+                button: focal_point, // Сохраняем фокус
+                category_main: '_promo', category_sub: 'promo', category: 'promo', in_stock: false
+            }).select().single();
 
         if (error) return send(res, 500, { error: error.message });
         return send(res, 200, { ok: true, id: String(data.id) });
