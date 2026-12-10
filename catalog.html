@@ -616,22 +616,24 @@ function productHTML(p, i, badge) {
     const delay = 'reveal delay-' + Math.min(4, (i % 4) + 1);
 
     const badgeHTML = badge
-        ? `<div class="product-badge" style="position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#4f7544,#3d5c35);color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:999px;box-shadow:0 6px 14px rgba(79,117,68,.35);z-index:5;">${esc(badge)}</div>`
+        ? `<div class="product-badge" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.9);color:#4f7544;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.1);z-index:5;">${esc(badge)}</div>`
         : '';
 
     const priceHTML = typeof renderDiscountPrice === 'function'
         ? renderDiscountPrice(p.price, p.old_price)
         : `<div class="price">${esc(p.price || 'по запросу')}</div>`;
 
+    // ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ (добавлен вызов openOrderFor)
     return `<article class="product ${delay}" style="position:relative;cursor:pointer;" onclick="openLightbox(${i})">
         ${badgeHTML}
         ${media}
         <div class="product-info">
             <h3>${esc(p.name)}</h3>
             ${priceHTML}
-            <button class="btn btn-primary" type="button" data-product="${esc(p.name)}" onclick="event.stopPropagation()">Заказать</button>
+            <button class="btn" type="button" onclick="event.stopPropagation(); openOrderFor('${esc(p.name)}')">Заказать</button>
         </div>
     </article>`;
+}
 }
 /* ---------- ЛЕНИВАЯ ЗАГРУЗКА ИЗОБРАЖЕНИЙ ---------- */
 let _imgObserver = null;
