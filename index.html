@@ -896,45 +896,6 @@
                 <option value="other">Другое</option>
             </select>
         </div>
-
-        <!-- МОДАЛКА АКЦИИ -->
-<div class="modal-bg" id="promoModal">
-    <div class="modal" role="dialog">
-        <button class="modal-close" onclick="closePromoEditor()" aria-label="Закрыть">×</button>
-        <h2>Акция <span class="accent">в каталоге</span></h2>
-        <p class="modal-sub">Баннер сверху страницы каталога</p>
-
-        <div class="form-field">
-            <label>Картинка</label>
-            <label class="photo-input-wrap" for="promoImage">
-                <div class="photo-input-icon">📷</div>
-                <div class="photo-input-text">Загрузить фото</div>
-                <input id="promoImage" type="file" accept="image/*">
-            </label>
-            <div class="photo-preview" id="promoPhotoPreview">
-                <img id="promoPhotoImg" alt="">
-                <button type="button" onclick="clearPromoPhoto()">×</button>
-            </div>
-        </div>
-
-        <div class="form-field">
-            <label for="promoTitle">Заголовок *</label>
-            <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
-        </div>
-        <div class="form-field">
-            <label for="promoDesc">Описание / условие</label>
-            <textarea id="promoDesc" placeholder="Например: Скидка 15% на все пиньяты до 31 декабря"></textarea>
-        </div>
-        <div class="form-field">
-            <label for="promoPrice">Цена / старая цена</label>
-            <input id="promoPrice" type="text" placeholder="Например: 2 500 ₽">
-        </div>
-
-        <button class="btn btn-primary" id="promoBtn" type="button" onclick="savePromo()">Сохранить акцию</button>
-        <div class="form-status" id="promoStatus"></div>
-    </div>
-</div>
-        
         <div class="form-field">
             <label>Оценка</label>
             <div class="stars-input" id="manualStars">
@@ -961,6 +922,42 @@
         </div>
         <button class="btn btn-primary" id="manualBtn" onclick="submitManualReview()">Опубликовать</button>
         <div class="form-status" id="manualStatus"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА АКЦИИ — отдельная, НЕ внутри других -->
+<div class="modal-bg" id="promoModal">
+    <div class="modal" role="dialog">
+        <button class="modal-close" onclick="closePromoEditor()" aria-label="Закрыть">×</button>
+        <h2>Акция <span class="accent">в каталоге</span></h2>
+        <p class="modal-sub">Баннер сверху страницы каталога</p>
+
+        <div class="form-field">
+            <label>Картинка</label>
+            <label class="photo-input-wrap" for="promoImage">
+                <div class="photo-input-icon">📷</div>
+                <div class="photo-input-text">Загрузить фото</div>
+                <input id="promoImage" type="file" accept="image/*">
+            </label>
+            <div class="photo-preview" id="promoPhotoPreview">
+                <img id="promoPhotoImg" alt="">
+                <button type="button" onclick="clearPromoPhoto()">×</button>
+            </div>
+        </div>
+        <div class="form-field">
+            <label for="promoTitle">Заголовок *</label>
+            <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
+        </div>
+        <div class="form-field">
+            <label for="promoDesc">Описание / условие</label>
+            <textarea id="promoDesc" placeholder="Например: Скидка 15% на все пиньяты до 31 декабря"></textarea>
+        </div>
+        <div class="form-field">
+            <label for="promoPrice">Цена / старая цена</label>
+            <input id="promoPrice" type="text" placeholder="Например: 2 500 ₽">
+        </div>
+        <button class="btn btn-primary" id="promoBtn" type="button" onclick="savePromo()">Сохранить акцию</button>
+        <div class="form-status" id="promoStatus"></div>
     </div>
 </div>
 
