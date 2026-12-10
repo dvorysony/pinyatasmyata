@@ -662,6 +662,10 @@
                     <span class="admin-tab__label">Отзывы</span>
                     <span class="admin-tab__badge" id="tabBadgeReviews">0</span>
                 </button>
+                <button class="admin-tab" data-tab="promo" type="button" onclick="switchAdminTab('promo')">
+                    <span class="admin-tab__icon">🎁</span>
+                    <span class="admin-tab__label">Акции</span>
+                </button>
                 <button class="admin-tab" data-tab="colors" type="button" onclick="switchAdminTab('colors')">
                     <span class="admin-tab__icon">🎨</span>
                     <span class="admin-tab__label">Цвета</span>
@@ -688,7 +692,12 @@
                 </div>
                 <div id="adminReviewsList" class="admin-list"></div>
             </div>
-
+            <div class="admin-panel-view" data-view="promo">
+    <div class="admin-toolbar">
+        <button class="btn btn-soft btn-small" type="button" onclick="openPromoEditor()">➕ Добавить / изменить акцию</button>
+    </div>
+    <div id="promoList" class="admin-list"></div>
+</div>
             <div class="admin-panel-view" data-view="colors">
                 <div class="admin-empty">
                     <div class="admin-empty__icon">🎨</div>
@@ -886,6 +895,45 @@
                 <option value="other">Другое</option>
             </select>
         </div>
+
+        <!-- МОДАЛКА АКЦИИ -->
+<div class="modal-bg" id="promoModal">
+    <div class="modal" role="dialog">
+        <button class="modal-close" onclick="closePromoEditor()" aria-label="Закрыть">×</button>
+        <h2>Акция <span class="accent">в каталоге</span></h2>
+        <p class="modal-sub">Баннер сверху страницы каталога</p>
+
+        <div class="form-field">
+            <label>Картинка</label>
+            <label class="photo-input-wrap" for="promoImage">
+                <div class="photo-input-icon">📷</div>
+                <div class="photo-input-text">Загрузить фото</div>
+                <input id="promoImage" type="file" accept="image/*">
+            </label>
+            <div class="photo-preview" id="promoPhotoPreview">
+                <img id="promoPhotoImg" alt="">
+                <button type="button" onclick="clearPromoPhoto()">×</button>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="promoTitle">Заголовок *</label>
+            <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
+        </div>
+        <div class="form-field">
+            <label for="promoDesc">Описание / условие</label>
+            <textarea id="promoDesc" placeholder="Например: Скидка 15% на все пиньяты до 31 декабря"></textarea>
+        </div>
+        <div class="form-field">
+            <label for="promoPrice">Цена / старая цена</label>
+            <input id="promoPrice" type="text" placeholder="Например: 2 500 ₽">
+        </div>
+
+        <button class="btn btn-primary" id="promoBtn" type="button" onclick="savePromo()">Сохранить акцию</button>
+        <div class="form-status" id="promoStatus"></div>
+    </div>
+</div>
+        
         <div class="form-field">
             <label>Оценка</label>
             <div class="stars-input" id="manualStars">
@@ -961,6 +1009,7 @@ function switchAdminTab(tab) {
     if (fab) fab.classList.toggle('visible', tab === 'products');
     if (tab === 'orders')  renderOrders();
     if (tab === 'reviews') renderAdminReviews();
+    if (tab === 'promo')   loadPromoAdmin();
 }
 
 function setStockFilter(type, btn) {
@@ -1197,7 +1246,130 @@ function onMainCategoryChange() {
     if (main === 'knit') label.textContent = 'Тип вязаного';
     else label.textContent = 'Подкатегория';
 }
+/* ================= АКЦИЯ (PROMO BANNER) ================= */
+let currentPromo = null;
 
+async function loadPromoAdmin() {
+    const box = document.getElementById('promoList');
+    if (!box) return;
+
+    try { currentPromo = await apiGet('/api/promo'); }
+    catch (e) { currentPromo = null; }
+
+    if (!currentPromo) {
+        box.innerHTML =
+            '<div class="admin-empty">' +
+                '<div class="admin-empty__icon">🎁</div>' +
+                '<p class="admin-empty__text">Акций пока нет. Добавьте баннер, который будет показан в каталоге сверху.</p>' +
+            '</div>';
+        return;
+    }
+
+    const img = currentPromo.image
+        ? '<img src="' + esc(currentPromo.image) + '" alt="">'
+        : '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:28px;">🎁</div>';
+
+    box.innerHTML =
+        '<div class="admin-row">' +
+            '<div class="admin-row__thumb">' + img + '</div>' +
+            '<div class="admin-row__info">' +
+                '<div class="ar-input ar-input--title">' + esc(currentPromo.name || '') + '</div>' +
+                '<div class="ar-input ar-input--desc">' + esc(currentPromo.desc || '') + '</div>' +
+                (currentPromo.price
+                    ? '<div style="font-weight:700;color:var(--brand)">' + esc(currentPromo.price) + '</div>'
+                    : '') +
+            '</div>' +
+            '<div class="admin-row__actions">' +
+                '<button class="ar-btn" type="button" title="Редактировать" onclick="openPromoEditor(true)">✎</button>' +
+                '<button class="ar-btn" type="button" title="Удалить" onclick="deletePromo()">×</button>' +
+            '</div>' +
+        '</div>';
+}
+
+function openPromoEditor(isEdit) {
+    const isEditMode = !!isEdit && !!currentPromo;
+
+    document.getElementById('promoTitle').value = isEditMode ? (currentPromo.name || '') : '';
+    document.getElementById('promoDesc').value  = isEditMode ? (currentPromo.desc || '') : '';
+    document.getElementById('promoPrice').value = isEditMode ? (currentPromo.price || '') : '';
+
+    promoPhotoData = isEditMode ? (currentPromo.image || '') : '';
+
+    const prev = document.getElementById('promoPhotoPreview');
+    const img  = document.getElementById('promoPhotoImg');
+    if (promoPhotoData) {
+        img.src = promoPhotoData;
+        prev.style.display = 'block';
+    } else {
+        prev.style.display = 'none';
+    }
+
+    const statusEl = document.getElementById('promoStatus');
+    statusEl.textContent = '';
+    statusEl.className = 'form-status';
+
+    document.getElementById('promoModal').classList.add('open');
+    document.body.classList.add('modal-open');
+    setTimeout(() => document.getElementById('promoTitle').focus(), 200);
+}
+
+function closePromoEditor() {
+    document.getElementById('promoModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+}
+
+function clearPromoPhoto() {
+    promoPhotoData = '';
+    const input = document.getElementById('promoImage');
+    if (input) input.value = '';
+    const prev = document.getElementById('promoPhotoPreview');
+    if (prev) prev.style.display = 'none';
+}
+
+async function savePromo() {
+    const name    = document.getElementById('promoTitle').value.trim();
+    const desc    = document.getElementById('promoDesc').value.trim();
+    const price   = document.getElementById('promoPrice').value.trim();
+    const statusEl = document.getElementById('promoStatus');
+    const btn      = document.getElementById('promoBtn');
+
+    if (!name) {
+        statusEl.textContent = 'Введите заголовок акции.';
+        statusEl.className = 'form-status err';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Сохраняем…';
+    statusEl.textContent = '';
+    statusEl.className = 'form-status';
+
+    try {
+        await apiSend('POST', '/api/promo', {
+            name, desc, price, image: promoPhotoData
+        });
+        statusEl.textContent = 'Акция сохранена.';
+        statusEl.className = 'form-status ok';
+        await loadPromoAdmin();
+        setTimeout(closePromoEditor, 1200);
+    } catch (e) {
+        statusEl.textContent = e.message || 'Не удалось сохранить.';
+        statusEl.className = 'form-status err';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить акцию';
+    }
+}
+
+async function deletePromo() {
+    if (!confirm('Удалить акцию из каталога?')) return;
+    try {
+        await apiSend('DELETE', '/api/promo');
+        await loadPromoAdmin();
+    } catch (e) {
+        alert('Не удалось удалить: ' + e.message);
+    }
+}
 async function toggleAdmin() {
     try { const s = await apiGet('/api/session'); isAdmin = !!s.authed; } catch (e) { isAdmin = false; }
     if (!isAdmin) {
@@ -1218,6 +1390,7 @@ function showAdmin() {
     renderOrders();
     renderAdminReviews();
     updatePricePreview();
+    loadPromoAdmin();
     smoothScrollTo(p);
 }
 
@@ -1349,6 +1522,7 @@ async function deleteReview(id) {
     catch (e) { alert('Ошибка: ' + e.message); }
 }
 
+    
 async function editReview(id) {
     const item = adminReviewsCache.find(r => r.id === id);
     if (!item) return;
