@@ -319,6 +319,141 @@
         margin-bottom: 24px;
     }
 }
+    /* ============ ELITE ГЛАВНЫЙ ЭКРАН ============ */
+.hero-elite {
+    position: relative;
+    background: var(--cream);
+    padding-bottom: 60px;
+}
+
+/* Широкая картинка */
+.hero-elite__img-wrap {
+    width: 100%;
+    max-height: 480px;
+    overflow: hidden;
+}
+.hero-elite__img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Контент */
+.hero-elite__content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    margin-top: -18px; /* Плашка немного наезжает на картинку */
+}
+
+/* Плашка */
+.hero-elite__tagline {
+    background: #FFFCF9;
+    color: #8A7A75;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 999px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    margin-bottom: 28px;
+}
+
+/* Заголовок */
+.hero-elite__title {
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #3B2924; /* Тёплый тёмно-коричневый */
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+}
+
+/* Подзаголовок */
+.hero-elite__subtitle {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #6A5B55; /* Мягкий коричневый */
+    max-width: 480px;
+    margin: 0 auto 24px;
+}
+
+/* Розовый блок со сроками */
+.hero-elite__info {
+    background: #FBEAEB; /* Нежно-розовый как на макете */
+    color: #5A1C22;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 28px;
+    border-radius: 10px;
+    margin-bottom: 28px;
+    line-height: 1.5;
+}
+
+/* Кнопки */
+.hero-elite__btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+}
+
+.hero-btn-dark {
+    background: #5A1C22; /* Глубокий бордовый */
+    color: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: opacity 0.3s ease;
+}
+.hero-btn-dark:hover {
+    opacity: 0.9;
+}
+
+.hero-btn-outline {
+    background: transparent;
+    color: #5A1C22;
+    border: 1px solid #D5C5C0;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background 0.3s ease;
+}
+.hero-btn-outline:hover {
+    background: #F5F0EA;
+}
+
+/* Адаптив под ПК (чтобы на больших экранах не было слишком широко) */
+@media (min-width: 900px) {
+    .hero-elite__img-wrap {
+        max-height: 600px;
+        border-radius: 0 0 30px 30px; /* Закругляем только низ на ПК */
+    }
+    .hero-elite__content {
+        margin-top: -30px;
+    }
+    .hero-elite__btns {
+        flex-direction: row;
+        justify-content: center;
+        max-width: none;
+        gap: 16px;
+    }
+    .hero-btn-dark, .hero-btn-outline {
+        width: 260px;
+    }
+}
 </style>
 
 <!-- SEO: Микроразметка -->
@@ -381,42 +516,40 @@
 
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <!-- ГЛАВНЫЙ ЭКРАН (НОВЫЙ ДИЗАЙН) -->
-<section class="hero-section" style="padding: 30px 0 60px; position: relative; overflow: hidden; background: var(--cream);">
-    <div class="container" style="max-width: 900px; text-align: center;">
+<!-- ГЛАВНЫЙ ЭКРАН (ELITE DESIGN) -->
+<section class="hero-elite">
+    <!-- Широкая картинка на весь экран -->
+    <div class="hero-elite__img-wrap">
+        <img src="images/3d.jpg" alt="Пиньяты ручной работы в Красноярске">
+    </div>
+
+    <div class="container hero-elite__content">
+        <!-- Плашка поверх картинки -->
+        <div class="hero-elite__tagline reveal">КРАСНОЯРСК • РУЧНАЯ РАБОТА</div>
         
-        <!-- Большое фото -->
-        <div class="hero-new-image-wrap reveal">
-            <!-- Замените images/main-big.jpg на путь к вашему новому большому фото -->
-            <img src="images/3d.jpg" alt="Пиньяты ручной работы в Красноярске">
+        <!-- Заголовок -->
+        <h1 class="hero-elite__title reveal delay-1">
+            Пиньяты, шары<br>и вязаный уют
+        </h1>
+        
+        <!-- Описание -->
+        <p class="hero-elite__subtitle reveal delay-2">
+            Авторские изделия ручной работы для дней рождения, семейных праздников и особенных событий в Красноярске.
+        </p>
+        
+        <!-- Блок со сроками (розовый) -->
+        <div class="hero-elite__info reveal delay-3">
+            ⏳ Срок изготовления 2–4 дня.<br>
+            Срочные заказы обсудим индивидуально.
         </div>
-
-        <!-- Плашка -->
-        <div class="hero-tagline reveal delay-1">
-            Красноярск · ручная работа
+        
+        <!-- Кнопки -->
+        <div class="hero-elite__btns reveal delay-4">
+            <a href="catalog.html" class="hero-btn-dark">СМОТРЕТЬ КАТАЛОГ →</a>
+            <a href="catalog.html" class="hero-btn-outline">ВЫБРАТЬ ПИНЬЯТУ</a>
         </div>
-
-        <!-- Заголовок и текст -->
-        <div class="hero-text-block">
-            <h1 class="hero-title reveal delay-2">
-                Пиньяты, шары<br>и вязаный уют
-            </h1>
-            
-            <p class="hero-subtitle reveal delay-3">
-                Авторские изделия ручной работы для дней рождения, семейных праздников и особенных событий в Красноярске.
-            </p>
-            
-            <div class="hero-info-box reveal delay-4">
-                ⏳ Срок изготовления 2–4 дня.<br>Срочные заказы обсудим индивидуально.
-            </div>
-            
-            <div class="reveal delay-4" style="margin-top: 10px;">
-                <a class="btn btn-primary" href="catalog.html" style="padding: 16px 36px; font-size: 14px;">Смотреть каталог</a>
-            </div>
-        </div>
-
     </div>
 </section>
-
 <!-- ДИНАМИЧЕСКИЙ СЛАЙДЕР (НОВИНКИ / ОБЪЯВЛЕНИЯ) -->
 <section class="ny-section-wrapper" id="homePromoSection" style="display:none; padding: 20px 0 40px; position: relative; z-index: 2;">
     <div class="container">
