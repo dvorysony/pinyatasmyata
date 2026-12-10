@@ -266,7 +266,29 @@ const SUB_CATEGORIES = {
     ],
     balls: []
 };
+/* ---------- ЦЕНА СО СКИДКОЙ ---------- */
+function getNumericPrice(str) {
+    try {
+        const parsed = parsePrice(str);
+        return parsed.from ? parseInt(parsed.from, 10) : 0;
+    } catch (e) { return 0; }
+}
 
+function renderDiscountPrice(price, old_price) {
+    const oldNum = Number(old_price) || 0;
+    const currentNum = getNumericPrice(price);
+
+    if (oldNum > 0 && currentNum > 0 && oldNum > currentNum) {
+        const percent = Math.round((oldNum - currentNum) / oldNum * 100);
+        return `<div class="price price--discount">
+            <span class="price-old">${oldNum.toLocaleString('ru-RU')} ₽</span>
+            <span class="price-current">${esc(price)}</span>
+            <span class="price-badge">−${percent}%</span>
+        </div>`;
+    }
+    return `<div class="price">${esc(price || 'по запросу')}</div>`;
+}
+window.renderDiscountPrice = renderDiscountPrice;
 /* ---------- ПРОМО ---------- */
 async function loadPromoBanner() {
     const banner = document.getElementById('promoBanner');
@@ -454,13 +476,19 @@ function renderGrid() {
     observeReveals();
 }
 
-/* ---------- URL-ПАРАМЕТР ---------- */
 function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat');
     if (cat && MAIN_CATEGORIES.some(c => c.key === cat)) {
         currentMain = cat;
         currentSub = 'all';
+    }
+    const sub = params.get('sub');
+    if (sub) {
+        const subs = SUB_CATEGORIES[currentMain] || [];
+        if (subs.some(s => s.key === sub)) {
+            currentSub = sub;
+        }
     }
 }
 
