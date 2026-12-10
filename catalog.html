@@ -286,9 +286,9 @@
 
 <section class="page-hero">
     <div class="container">
-        <div class="section-eyebrow">Каталог</div>
-        <h1>Пиньяты <span class="accent">ручной работы</span></h1>
-        <p>Все изделия делаем сами — по вашей идее.</p>
+        <div class="section-eyebrow reveal">Каталог</div>
+        <h1 class="reveal delay-1">Пиньяты <span class="accent">ручной работы</span></h1>
+        <p class="reveal delay-2">Все изделия делаем сами — по вашей идее.</p>
     </div>
 </section>
 
@@ -305,17 +305,17 @@
             </div>
         </div>
 
-        <!-- Основные категории -->
-        <div class="cats" id="mainCats"></div>
+      <!-- Основные категории -->
+<div class="cats reveal" id="mainCats"></div>
 
-        <!-- Подкатегории -->
-        <div class="cats cats-sub" id="subCats"></div>
+<!-- Подкатегории -->
+<div class="cats cats-sub reveal delay-1" id="subCats"></div>
 
-        <!-- Фильтр «Все / В наличии» -->
-        <div class="catalog-stock-filter" id="stockFilter">
-            <button type="button" data-filter="all" class="active" onclick="setCatalogStockFilter('all', this)">Все</button>
-            <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
-        </div>
+<!-- Фильтр «Все / В наличии» -->
+<div class="catalog-stock-filter reveal delay-2" id="stockFilter">
+    <button type="button" data-filter="all" class="active" onclick="setCatalogStockFilter('all', this)">Все</button>
+    <button type="button" data-filter="instock" onclick="setCatalogStockFilter('instock', this)">В наличии</button>
+</div>
 
         <!-- Сетка товаров -->
         <div class="catalog" id="productList">
@@ -626,9 +626,10 @@ function initLazyImages(container) {
 function renderMainCats() {
     const box = document.getElementById('mainCats');
     if (!box) return;
-    box.innerHTML = MAIN_CATEGORIES.map(c =>
-        `<button class="cat-btn cat-btn-main${c.key === currentMain ? ' active' : ''}" type="button" onclick="setMainCategory('${c.key}')">${c.icon} ${c.label}</button>`
+    box.innerHTML = MAIN_CATEGORIES.map((c, i) =>
+        `<button class="cat-btn cat-btn-main${c.key === currentMain ? ' active' : ''} reveal delay-${(i % 4) + 1}" type="button" onclick="setMainCategory('${c.key}')">${c.icon} ${c.label}</button>`
     ).join('');
+    observeReveals(); // <-- Добавляем наблюдение за новыми элементами
 }
 
 function renderSubCats() {
@@ -636,9 +637,10 @@ function renderSubCats() {
     if (!box) return;
     const subs = SUB_CATEGORIES[currentMain] || [];
     if (!subs.length) { box.innerHTML = ''; return; }
-    box.innerHTML = subs.map(s =>
-        `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
+    box.innerHTML = subs.map((s, i) =>
+        `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''} reveal delay-${(i % 4) + 1}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
     ).join('');
+    observeReveals(); // <-- Добавляем наблюдение за новыми элементами
 }
 
 function setMainCategory(key) {
