@@ -249,7 +249,71 @@ if (pathname === '/api/promo' && req.method === 'GET') {
         return send(res, 500, { error: e.message });
     }
 }
+/* СОХРАНИТЬ / ОБНОВИТЬ АКЦИЮ */
+if (pathname === '/api/promo' && req.method === 'POST') {
+    if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
+    try {
+        const body = JSON.parse(await readBody(req));
+        const name  = String(body.name  || '').slice(0, 200);
+        const descr = String(body.desc  || '').slice(0, 1000);
+        const price = String(body.price || '').slice(0, 100);
+        const image = body.image || '';
 
+        if (!name) return send(res, 400, { error: 'Нужен заголовок' });
+
+        /* Проверяем, есть ли уже акция */
+        const { data: existing, error: err1 } = await supabase
+            .from('products')
+            .select('id')
+            .eq('category_main', '_promo')
+            .limit(1);
+
+        if (err1) return send(res, 500, { error: err1.message });
+
+        if (existing && existing.length) {
+            /* Обновляем существующую */
+            const { error } = await supabase
+                .from('products')
+                .update({ name, descr, price, image })
+                .eq('id', existing[0].id);
+            if (error) return send(res, 500, { error: error.message });
+            return send(res, 200, { ok: true, id: String(existing[0].id) });
+        }
+
+        /* Создаём новую */
+        const { data, error } = await supabase
+            .from('products')
+            .insert({
+                name,
+                descr,
+                price,
+                image,
+                category_main: '_promo',
+                category_sub: 'promo',
+                category: 'promo',
+                button: 'Написать',
+                in_stock: false
+            })
+            .select()
+            .single();
+
+        if (error) return send(res, 500, { error: error.message });
+        return send(res, 200, { ok: true, id: String(data.id) });
+    } catch (e) {
+        return send(res, 400, { error: 'Bad request' });
+    }
+}
+
+/* УДАЛИТЬ АКЦИЮ */
+if (pathname === '/api/promo' && req.method === 'DELETE') {
+    if (!isAuthed(req)) return send(res, 401, { error: 'Не авторизован' });
+    const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('category_main', '_promo');
+    if (error) return send(res, 500, { error: error.message });
+    return send(res, 200, { ok: true });
+}
     /* ТОВАРЫ */
   if (pathname === '/api/products' && req.method === 'GET') {
     try {
