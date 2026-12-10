@@ -5,7 +5,8 @@
 
 const PHONE = "79095415959";
 window.PHONE = PHONE;
-
+/* ---------- ФОТО АКЦИИ (баннер в каталоге) ---------- */
+let promoPhotoData = '';
 /* ---------- ESC ---------- */
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
@@ -530,7 +531,23 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+/* Биндинг фото акции (только на главной — в админке) */
+const promoPhotoInput = document.getElementById('promoImage');
 
+if (promoPhotoInput) {
+    promoPhotoInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        compressImage(file).then(dataUrl => {
+            promoPhotoData = dataUrl;
+            document.getElementById('promoPhotoImg').src = dataUrl;
+            document.getElementById('promoPhotoPreview').style.display = 'block';
+        }).catch(() => {
+            alert('Не удалось обработать фото');
+        });
+    });
+}
     /* Escape закрывает модалки */
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
