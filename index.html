@@ -322,40 +322,44 @@
 /* ============ ELITE ГЛАВНЫЙ ЭКРАН ============ */
 .hero-elite {
     background: var(--cream);
-    padding: 30px 0 60px;
-    overflow: hidden;
+    padding: 0 0 60px;
+    overflow: hidden; /* Чтобы картинка не создавала горизонтальную прокрутку */
 }
 
 /* Контейнер: на телефоне колонка, на ПК — 2 колонки */
 .hero-elite__container {
     display: flex;
     flex-direction: column-reverse; /* На телефоне картинка сверху, текст снизу */
-    gap: 30px;
+    gap: 0; /* Убираем отступ для наложения */
     align-items: center;
 }
 
-/* Картинка */
+/* --- МОБИЛЬНАЯ ВЕРСИЯ (КАК БЫЛО) --- */
 .hero-elite__img-wrap {
-    width: 100%;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 15px 40px rgba(54,28,31,.08);
+    width: 100vw; /* Картинка на всю ширину экрана */
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    border-radius: 0 0 30px 30px; /* Скругляем только нижние углы */
     display: block;
 }
 .hero-elite__img-wrap img {
     width: 100%;
     height: auto;
-    display: block;
+    max-height: 400px;
     object-fit: cover;
 }
 
-/* Текст */
 .hero-elite__content {
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
+    margin-top: -35px; /* Текст наезжает на фото */
+    position: relative;
+    z-index: 2;
+    padding: 0 16px;
 }
 
 /* Плашка */
@@ -372,17 +376,15 @@
     margin-bottom: 24px;
 }
 
-/* Заголовок */
 .hero-elite__title {
     font-size: clamp(32px, 5vw, 48px);
     font-weight: 700;
     line-height: 1.15;
-    color: #3B2924; /* Тёплый коричневый */
+    color: #3B2924;
     margin: 0 0 16px;
     letter-spacing: -0.02em;
 }
 
-/* Подзаголовок */
 .hero-elite__subtitle {
     font-size: 15px;
     line-height: 1.6;
@@ -391,7 +393,6 @@
     margin: 0 auto 24px;
 }
 
-/* Розовый блок */
 .hero-elite__info {
     background: #FBEAEB;
     color: #5A1C22;
@@ -403,7 +404,6 @@
     line-height: 1.5;
 }
 
-/* Кнопки */
 .hero-elite__btns {
     display: flex;
     flex-direction: column;
@@ -443,28 +443,34 @@
         display: grid;
         grid-template-columns: 1.1fr 0.9fr; 
         gap: 60px;
-        flex-direction: row; /* Сбрасываем мобильный flex */
+        flex-direction: row;
     }
     
-    /* Прижимаем текст влево */
     .hero-elite__content {
         text-align: left;
         align-items: flex-start;
-        order: 1; /* Текст первый (слева) */
+        order: 1;
+        margin-top: 0; /* Убираем наложение */
+        padding: 0;
     }
     
+    /* Возвращаем картинку в нормальный вид для сетки */
     .hero-elite__img-wrap {
-        order: 2; /* Картинка вторая (справа) */
-        max-height: 520px; /* Ограничиваем высоту картинки */
+        order: 2;
+        width: 100%;
+        left: 0;
+        margin-left: 0;
+        border-radius: 20px; /* Все углы скруглены */
+        max-height: 520px;
         height: 100%;
     }
     .hero-elite__img-wrap img {
         height: 100%;
-        object-fit: cover; /* Обрезает лишнее, чтобы заполнить красивый прямоугольник */
+        object-fit: cover;
     }
     
     .hero-elite__subtitle {
-        margin: 0 0 24px; /* Убираем авто-центрирование */
+        margin: 0 0 24px;
     }
     .hero-elite__btns {
         align-items: flex-start;
