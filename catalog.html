@@ -470,6 +470,7 @@ const SUB_CATEGORIES = {
     ],
     balls: []
 };
+
 /* ---------- ЦЕНА СО СКИДКОЙ ---------- */
 function getNumericPrice(str) {
     try {
@@ -493,6 +494,7 @@ function renderDiscountPrice(price, old_price) {
     return `<div class="price">${esc(price || 'по запросу')}</div>`;
 }
 window.renderDiscountPrice = renderDiscountPrice;
+
 /* ---------- ПРОМО ---------- */
 async function loadPromoBanner() {
     const banner = document.getElementById('promoBanner');
@@ -513,7 +515,7 @@ async function loadPromoBanner() {
         priceEl.style.display = 'none';
     }
 
-       const imgWrap = document.getElementById('promoBannerImage');
+    const imgWrap = document.getElementById('promoBannerImage');
     if (promo.image) {
         imgWrap.innerHTML = `<img src="${esc(promo.image)}" alt="" loading="lazy" style="object-position: ${esc(promo.focal_point || 'center')};">`;
         imgWrap.style.display = 'block';
@@ -526,7 +528,6 @@ async function loadPromoBanner() {
 
     banner.style.display = 'flex';
 
-    /* ===== Раскрытие (только стрелочка, без текста) ===== */
     banner.classList.remove('promo-banner--expanded');
     const oldHint = banner.querySelector('.promo-banner__hint');
     if (oldHint) oldHint.remove();
@@ -534,20 +535,16 @@ async function loadPromoBanner() {
     if (!banner.dataset.promoBound) {
         banner.dataset.promoBound = '1';
         banner.addEventListener('click', () => {
-            if (!banner.querySelector('.promo-banner__hint')) return;
             banner.classList.toggle('promo-banner--expanded');
         });
     }
 
-    /* Если текст длинный — показываем стрелочку */
-    if ((promo.desc || '').length > 90) {
-            // Стрелочка теперь есть всегда
     const hint = document.createElement('div');
     hint.className = 'promo-banner__hint';
     hint.innerHTML = '▼';
     banner.appendChild(hint);
-    }
 }
+
 /* ---------- ЗАГРУЗКА ---------- */
 async function loadProducts() {
     try {
@@ -623,18 +620,17 @@ function productHTML(p, i, badge) {
         ? renderDiscountPrice(p.price, p.old_price)
         : `<div class="price">${esc(p.price || 'по запросу')}</div>`;
 
-    // ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ (добавлен вызов openOrderFor)
     return `<article class="product ${delay}" style="position:relative;cursor:pointer;" onclick="openLightbox(${i})">
         ${badgeHTML}
         ${media}
         <div class="product-info">
             <h3>${esc(p.name)}</h3>
             ${priceHTML}
-            <button class="btn" type="button" onclick="event.stopPropagation(); openOrderFor('${esc(p.name)}')">Заказать</button>
+            <button class="btn" type="button" data-product="${esc(p.name)}" onclick="event.stopPropagation()">Заказать</button>
         </div>
     </article>`;
 }
-}
+
 /* ---------- ЛЕНИВАЯ ЗАГРУЗКА ИЗОБРАЖЕНИЙ ---------- */
 let _imgObserver = null;
 function getImgObserver() {
@@ -658,6 +654,7 @@ function initLazyImages(container) {
     const obs = getImgObserver();
     container.querySelectorAll('img[data-src]').forEach(img => obs.observe(img));
 }
+
 /* ---------- ТАБЫ ---------- */
 function renderMainCats() {
     const box = document.getElementById('mainCats');
@@ -676,6 +673,7 @@ function renderSubCats() {
         `<button class="cat-btn cat-btn-sub${s.key === currentSub ? ' active' : ''}" type="button" onclick="setSubCategory('${s.key}')">${s.label}</button>`
     ).join('');
 }
+
 function setMainCategory(key) {
     currentMain = key;
     currentSub = 'all';
@@ -722,9 +720,9 @@ function renderGrid() {
         return;
     }
 
-  box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
-observeReveals();
-initLazyImages(box);
+    box.innerHTML = items.map((p, i) => productHTML(p, i, p.inStock ? 'В наличии' : '')).join('');
+    observeReveals();
+    initLazyImages(box);
 }
 
 function applyUrlParams() {
