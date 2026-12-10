@@ -944,6 +944,20 @@
                 <button type="button" onclick="clearPromoPhoto()">×</button>
             </div>
         </div>
+                <div class="form-field">
+            <label for="promoFocal">Фокус картинки (что видно в превью)</label>
+            <select id="promoFocal">
+                <option value="center">Центр (по умолчанию)</option>
+                <option value="top">Верх</option>
+                <option value="bottom">Низ</option>
+                <option value="left">Левый край</option>
+                <option value="right">Правый край</option>
+                <option value="top left">Верхний левый</option>
+                <option value="top right">Верхний правый</option>
+                <option value="bottom left">Нижний левый</option>
+                <option value="bottom right">Нижний правый</option>
+            </select>
+        </div>
         <div class="form-field">
             <label for="promoTitle">Заголовок *</label>
             <input id="promoTitle" type="text" placeholder="Например: Новогодняя акция">
@@ -1291,6 +1305,8 @@ function openPromoEditor(isEdit) {
     document.getElementById('promoDesc').value  = isEditMode ? (currentPromo.desc || '') : '';
     document.getElementById('promoPrice').value = isEditMode ? (currentPromo.price || '') : '';
 
+     // НОВАЯ СТРОКА:
+    document.getElementById('promoFocal').value = isEditMode ? (currentPromo.focal_point || 'center') : 'center';
     promoPhotoData = isEditMode ? (currentPromo.image || '') : '';
 
     const prev = document.getElementById('promoPhotoPreview');
@@ -1328,6 +1344,7 @@ async function savePromo() {
     const name    = document.getElementById('promoTitle').value.trim();
     const desc    = document.getElementById('promoDesc').value.trim();
     const price   = document.getElementById('promoPrice').value.trim();
+    const focal_point = document.getElementById('promoFocal').value; // НОВОЕ
     const statusEl = document.getElementById('promoStatus');
     const btn      = document.getElementById('promoBtn');
 
