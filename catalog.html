@@ -71,6 +71,20 @@
 .catalog .product-info .btn {
     margin-top: auto;
     width: 100%;
+    background: var(--brand); /* Фирменный бордовый цвет */
+    color: #fff;
+    border: none;
+    border-radius: 8px; /* Аккуратное скругление */
+    padding: 10px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: background 0.3s ease, transform 0.3s ease;
+}
+.catalog .product-info .btn:hover {
+    background: #5A1C22; /* Темный цвет при наведении */
+    transform: translateY(-2px);
 }
 
 /* Мобильная компактность для 3 в ряд */
@@ -92,7 +106,7 @@
     .catalog .price-current { font-size: 12px; }
     .catalog .price-old { font-size: 9px; }
     .catalog .discount-badge { font-size: 8px; padding: 2px 4px; border-radius: 4px; }
-    .catalog .product .btn { padding: 7px 2px; font-size: 9.5px; border-radius: 6px; }
+    .catalog .product .btn { padding: 8px 2px; font-size: 10px; border-radius: 6px; }
     .catalog .product-badge { display: none; } /* Скрываем бейдж, чтобы не мешал на телефоне */
 }
 
